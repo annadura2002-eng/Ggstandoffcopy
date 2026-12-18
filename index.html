@@ -14,13 +14,7 @@
   <div class="topbanner">
     <div class="game-sel">
       <div class="ico">
-        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16 4C10 4 6 8 6 14V20C6 22 8 24 10 24H22C24 24 26 22 26 20V14C26 8 22 4 16 4Z" fill="#c8a84e" stroke="#8a6f2e" stroke-width="1.5"/>
-          <path d="M8 16H24V20C24 21 23 22 22 22H10C9 22 8 21 8 20V16Z" fill="#a08030"/>
-          <rect x="10" y="12" width="12" height="4" rx="1" fill="#2a2a2a"/>
-          <circle cx="16" cy="14" r="1.5" fill="#4fc3f7"/>
-          <path d="M12 22V26C12 27 13 28 14 28H18C19 28 20 27 20 26V22" fill="#8a6f2e" stroke="#6b5520" stroke-width="1"/>
-        </svg>
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none"><path d="M16 4C10 4 6 8 6 14V20C6 22 8 24 10 24H22C24 24 26 22 26 20V14C26 8 22 4 16 4Z" fill="#c8a84e" stroke="#8a6f2e" stroke-width="1.5"/><path d="M8 16H24V20C24 21 23 22 22 22H10C9 22 8 21 8 20V16Z" fill="#a08030"/><rect x="10" y="12" width="12" height="4" rx="1" fill="#2a2a2a"/><circle cx="16" cy="14" r="1.5" fill="#4fc3f7"/><path d="M12 22V26C12 27 13 28 14 28H18C19 28 20 27 20 26V22" fill="#8a6f2e" stroke="#6b5520" stroke-width="1"/></svg>
       </div>
       <div class="nm">PUBG MOBILE</div>
     </div>
@@ -95,7 +89,7 @@
   </div>
 </div>
 
-<!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+<!-- МОДАЛКА ВЫХОДА -->
 <div class="modal-overlay" id="logoutModal">
   <div class="modal small">
     <div class="logout-title">Выйти из аккаунта?</div>
@@ -112,10 +106,7 @@
   <div class="filter-panel">
     <div class="f-top"><span>🎄</span><span class="dots"></span><span>🎄</span></div>
     <div class="f-body">
-      <div class="f-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-        <input type="text" id="fName" placeholder="Название кейса">
-      </div>
+      <div class="f-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg><input type="text" id="fName" placeholder="Название кейса"></div>
       <div class="f-price">
         <div class="f-price-cell"><span class="f-coin"></span><input type="number" id="fMin" value="0" min="0"></div>
         <div class="f-price-cell"><span class="f-coin"></span><input type="number" id="fMax" value="29999" min="0"></div>
@@ -135,6 +126,115 @@
     <div class="f-icicles"></div>
   </div>
 </div>
+
+<!-- СТРАНИЦА ПОПОЛНЕНИЯ -->
+<div class="page-overlay" id="depositPage">
+  <div class="deposit-wrap">
+    <div class="deposit-header">
+      <button class="deposit-back" id="depositBack">‹</button>
+      <div class="deposit-balance"><span class="db-label">Баланс</span><span class="db-value" id="depositBalance">0 G</span></div>
+    </div>
+
+    <div class="deposit-tabs">
+      <button class="dtab active" data-dtab="topup">💳 Пополнение</button>
+      <button class="dtab" data-dtab="offers">🎁 Предложения</button>
+    </div>
+
+    <div class="deposit-content" id="depositContent">
+      <!-- БАННЕР БОНУСА -->
+      <div class="bonus-banner">
+        <div class="bb-text">
+          <div class="bb-title">БОНУС НА ПОПОЛНЕНИЕ</div>
+          <div class="bb-sub">+20 <span class="g-coin"></span> ПРИ ПОПОЛНЕНИИ ОТ 100 <span class="g-coin"></span></div>
+        </div>
+        <div class="bb-img">💳+</div>
+      </div>
+
+      <!-- ПРОМОКОД -->
+      <div class="promo-row">
+        <div class="promo-input">
+          <span class="promo-ico">🎟</span>
+          <input type="text" placeholder="Промокод" id="promoInput">
+        </div>
+        <button class="promo-go">→</button>
+      </div>
+
+      <!-- СТРАНА -->
+      <div class="country-sel">
+        <span class="country-flag">🇷🇺</span>
+        <span class="country-name">РОССИЯ</span>
+        <span class="country-arr">⌄</span>
+      </div>
+
+      <!-- ТАБЫ МЕТОДОВ -->
+      <div class="method-tabs">
+        <button class="mtab active" data-cat="all"><span class="mcoin"></span> ВСЕ</button>
+        <button class="mtab" data-cat="cards">💳 КАРТЫ</button>
+        <button class="mtab" data-cat="wallets">👛 КОШЕЛЬКИ</button>
+        <button class="mtab" data-cat="phone">📱 ТЕЛЕФОН</button>
+      </div>
+
+      <!-- СЕТКА МЕТОДОВ -->
+      <div class="methods-grid" id="methodsGrid"></div>
+    </div>
+
+    <!-- ФОРМА ОПЛАТЫ (скрыта по умолчанию) -->
+    <div class="pay-form" id="payForm" style="display:none">
+      <div class="pf-selected">
+        <div>
+          <div class="pf-sel-label">ВЫБРАННЫЙ МЕТОД ОПЛАТЫ</div>
+          <div class="pf-sel-name" id="pfSelName">TELE2</div>
+        </div>
+        <div class="pf-sel-logo" id="pfSelLogo">TELE2</div>
+        <button class="pf-back" id="pfBack">⌄</button>
+      </div>
+
+      <div class="pf-sum-row">
+        <div class="pf-sum-title">СУММА</div>
+        <div class="pf-sum-min">МИНИМУМ: 100 <span class="g-coin"></span></div>
+      </div>
+
+      <div class="pf-quick">
+        <button class="pf-q" data-v="100">100 <span class="g-coin"></span></button>
+        <button class="pf-q" data-v="500">500 <span class="g-coin"></span></button>
+        <button class="pf-q hot" data-v="1000">1 000 <span class="g-coin"></span></button>
+        <button class="pf-q" data-v="2000">2 000 <span class="g-coin"></span></button>
+        <button class="pf-q" data-v="5000">5 000 <span class="g-coin"></span></button>
+      </div>
+
+      <div class="pf-input-row">
+        <span class="f-coin"></span>
+        <input type="number" id="pfAmount" value="100" min="100">
+      </div>
+
+      <div class="pf-bonus" id="pfBonus">
+        <span class="pf-bonus-ico">✓</span>
+        <span>+20 <span class="g-coin"></span> при пополнении от 100 <span class="g-coin"></span></span>
+      </div>
+
+      <div class="pf-total">НА ВАШ БАЛАНС ПОСТУПИТ: <span id="pfTotal" class="pf-total-val">120 G</span></div>
+
+      <div class="pf-cookie-banner">
+        <div class="pcb-text">
+          <div class="pcb-title">+20 🍪 за этот депозит</div>
+          <div class="pcb-sub">Добавь еще <span id="pcbAdd">100 G</span> и получишь <span id="pcbGet">+30 🍪</span></div>
+          <div class="pcb-bar"><div class="pcb-fill" id="pcbFill" style="width:0%"></div></div>
+        </div>
+        <button class="pcb-arr">⌄</button>
+      </div>
+
+      <label class="pf-agree">
+        <input type="checkbox" id="pfAgree">
+        <span>Я принимаю условия <a href="#">Пользовательского соглашения</a></span>
+      </label>
+
+      <button class="pf-submit" id="pfSubmit">💳 ПОПОЛНИТЬ</button>
+    </div>
+  </div>
+</div>
+
+<!-- УВЕДОМЛЕНИЕ -->
+<div class="toast" id="toast"></div>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
