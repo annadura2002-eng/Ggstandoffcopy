@@ -108,7 +108,7 @@ setInterval(()=>{
   document.getElementById("eventTimer").textContent = `${evDays} ДНЕЙ ${String(evH).padStart(2,"0")}:${String(evM).padStart(2,"0")}:${String(evS).padStart(2,"0")}`;
 },1000);
 
-/* ===== счётчики ===== */
+/* ===== счётчики футера ===== */
 const counters = document.querySelectorAll("[data-count]");
 const anim = (el)=>{
   const target = +el.dataset.count, dur = 2000, start = performance.now();
@@ -121,3 +121,29 @@ const anim = (el)=>{
 };
 const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){anim(e.target);io.unobserve(e.target)}}));
 counters.forEach(c=>io.observe(c));
+
+/* ===== живые счётчики открытых кейсов ===== */
+const progRefs = [];
+document.querySelectorAll(".prog").forEach(el=>{
+  const cur = +el.querySelector(".cur").textContent.replace(/\s/g,"");
+  const max = +el.querySelector(".max").textContent.replace(/\s/g,"");
+  const fl  = el.querySelector(".fl");
+  const tb  = el.querySelector(".tb");
+  progRefs.push({el, cur, max, fl, tb});
+});
+
+setInterval(()=>{
+  const hits = 1 + Math.floor(Math.random()*4);
+  for(let i=0;i<hits;i++){
+    const ref = progRefs[Math.floor(Math.random()*progRefs.length)];
+    if(!ref) continue;
+    const inc = 1 + Math.floor(Math.random()*3);
+    ref.cur += inc;
+    if(ref.cur >= ref.max) ref.cur = 0;
+    const pct = (ref.cur/ref.max)*100;
+    ref.el.style.setProperty("--p", pct+"%");
+    ref.fl.style.width = pct+"%";
+    ref.tb.style.left   = pct+"%";
+    ref.cur.textContent = ref.cur.toLocaleString("ru");
+  }
+}, 2500);
