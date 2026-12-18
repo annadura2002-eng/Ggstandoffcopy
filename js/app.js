@@ -101,13 +101,6 @@ const menu = document.getElementById("catMenu");
 sel.onclick = ()=>{sel.classList.toggle("open");menu.classList.toggle("open")};
 document.addEventListener("click",e=>{if(!sel.contains(e.target)){sel.classList.remove("open");menu.classList.remove("open")}});
 
-/* ===== таймер ивента ===== */
-let evDays=47,evH=1,evM=42,evS=19;
-setInterval(()=>{
-  evS--;if(evS<0){evS=59;evM--}if(evM<0){evM=59;evH--}if(evH<0){evH=23;evDays--}
-  document.getElementById("eventTimer").textContent = `${evDays} ДНЕЙ ${String(evH).padStart(2,"0")}:${String(evM).padStart(2,"0")}:${String(evS).padStart(2,"0")}`;
-},1000);
-
 /* ===== счётчики футера ===== */
 const counters = document.querySelectorAll("[data-count]");
 const anim = (el)=>{
@@ -150,6 +143,7 @@ setInterval(()=>{
 
 /* ===== АВТОРИЗАЦИЯ ===== */
 const authModal = document.getElementById("authModal");
+const logoutModal = document.getElementById("logoutModal");
 const modalClose = document.getElementById("modalClose");
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
@@ -157,6 +151,9 @@ const loginError = document.getElementById("loginError");
 const regError = document.getElementById("regError");
 const topLoginBtn = document.getElementById("topLoginBtn");
 const bottomLoginBtn = document.getElementById("bottomLoginBtn");
+const logoutSub = document.getElementById("logoutSub");
+const logoutCancel = document.getElementById("logoutCancel");
+const logoutConfirm = document.getElementById("logoutConfirm");
 
 // переключение табов
 document.querySelectorAll(".modal-tab").forEach(tab=>{
@@ -170,13 +167,38 @@ document.querySelectorAll(".modal-tab").forEach(tab=>{
   };
 });
 
-// открыть/закрыть модалку
+// открыть/закрыть авторизацию
 function openAuth(){authModal.classList.add("open")}
 function closeAuth(){authModal.classList.remove("open");loginError.textContent="";regError.textContent=""}
-topLoginBtn.onclick = openAuth;
-bottomLoginBtn.onclick = openAuth;
+
+// открыть/закрыть выход
+function openLogout(){
+  const current = localStorage.getItem("gg_current");
+  logoutSub.textContent = `Ты выйдешь из аккаунта "${current}"`;
+  logoutModal.classList.add("open");
+}
+function closeLogout(){logoutModal.classList.remove("open")}
+
+// кнопки
+topLoginBtn.onclick = ()=>{
+  const current = localStorage.getItem("gg_current");
+  if(current) openLogout(); else openAuth();
+};
+bottomLoginBtn.onclick = ()=>{
+  const current = localStorage.getItem("gg_current");
+  if(current) openLogout(); else openAuth();
+};
 modalClose.onclick = closeAuth;
 authModal.onclick = (e)=>{if(e.target===authModal)closeAuth()};
+logoutModal.onclick = (e)=>{if(e.target===logoutModal)closeLogout()};
+logoutCancel.onclick = closeLogout;
+
+// подтверждение выхода
+logoutConfirm.onclick = ()=>{
+  localStorage.removeItem("gg_current");
+  updateAuthUI();
+  closeLogout();
+};
 
 // регистрация
 registerForm.onsubmit = (e)=>{
@@ -187,12 +209,10 @@ registerForm.onsubmit = (e)=>{
   const pass2 = inputs[2].value;
   if(pass!==pass2){regError.textContent="Пароли не совпадают";return}
   if(login.length<3){regError.textContent="Логин минимум 3 символа";return}
-  // сохраняем в localStorage
   const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
   if(users[login]){regError.textContent="Такой логин уже занят";return}
   users[login] = pass;
   localStorage.setItem("gg_users", JSON.stringify(users));
-  // сразу входим
   localStorage.setItem("gg_current", login);
   updateAuthUI();
   closeAuth();
@@ -213,26 +233,15 @@ loginForm.onsubmit = (e)=>{
   loginForm.reset();
 };
 
-// обновить UI после входа/выхода
+// обновить UI
 function updateAuthUI(){
   const current = localStorage.getItem("gg_current");
   if(current){
     topLoginBtn.textContent = current.toUpperCase();
     bottomLoginBtn.textContent = current;
-    // клик по имени — выход
-    const logout = ()=>{
-      if(confirm(`Выйти из аккаунта ${current}?`)){
-        localStorage.removeItem("gg_current");
-        updateAuthUI();
-      }
-    };
-    topLoginBtn.onclick = logout;
-    bottomLoginBtn.onclick = logout;
   } else {
     topLoginBtn.textContent = "ВОЙТИ";
     bottomLoginBtn.textContent = "Войти";
-    topLoginBtn.onclick = openAuth;
-    bottomLoginBtn.onclick = openAuth;
   }
 }
 updateAuthUI();
