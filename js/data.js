@@ -1,4 +1,3 @@
-// img = имя файла в assets/ БЕЗ .png. Скачиваешь картинку -> переименовываешь в это имя.
 const DATA = [
  {title:"Пабг Мобайл кейсы: Новогодняя оборона", icon:"🎅", items:[
    {n:"Снежная ловушка",p:49,r:["g","","",""],h:"#3a5a7a",img:"snezhnaya-lovushka"},
@@ -43,6 +42,8 @@ const DATA = [
    {n:"Evangelion",p:299,r:["","","o",""],prog:{c:18160,m:100000},h:"#4a2a5a",img:"evangelion"},
    {n:"Ferrari",p:1999,badge:"top",r:["","","o",""],prog:{c:3619,m:100000},h:"#5a2a2a",img:"ferrari"},
    {n:"Godzilla VS Kong",p:249,r:["","y","",""],prog:{c:40930,m:100000},h:"#2a3a5a",img:"godzilla-kong"},
+   {n:"Ford",p:575,r:["","y","",""],prog:{c:6792,m:100000},h:"#3a4a5a",img:"ford"},
+   {n:"Spider Man",p:575,r:["","y","",""],prog:{c:4300,m:100000},h:"#4a2a3a",img:"spider-man"},
    {n:"Arcane",p:599,r:["","y","",""],prog:{c:3058,m:100000},h:"#3a2a5a",img:"arcane"},
    {n:"Blue Lock",p:699,r:["","y","",""],prog:{c:2416,m:100000},h:"#2a3a4a",img:"blue-lock"},
    {n:"Jujutsu Kaisen",p:799,r:["","y","",""],prog:{c:2428,m:100000},h:"#2a3a5a",img:"jujutsu-kaisen"},
@@ -85,6 +86,8 @@ const DATA = [
    {n:"Киберспортсмен",p:69,r:["","y","",""],h:"#2a3a5a",img:"cybersportsmen"},
    {n:"GGSTAND",p:149,r:["","","o",""],h:"#5a2a2a",img:"ggstand-bot"},
    {n:"Mummy",p:1500,badge:"top",r:["","","o",""],h:"#5a4a2a",img:"mummy"},
+   {n:"Mask",p:149,r:["","y","",""],h:"#3a3a4a",img:"mask"},
+   {n:"GGstandoff",p:199,badge:"top",r:["","","o",""],h:"#4a2a5a",img:"ggstandoff"},
  ]},
  {title:"Standoff 2", icon:"🎮", items:[
    {n:"One Shot One Kill",p:49,r:["","","o",""],h:"#4a2a2a",img:"one-shot-one-kill"},
