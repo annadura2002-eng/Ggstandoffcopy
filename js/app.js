@@ -24,7 +24,7 @@ function caseHTML(c, locked){
 
 function caseInner(c){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
-  return `${badge}${artHTML(c)}<div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div>`;
+  return `<div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div>`;
 }
 
 const root = document.getElementById("root");
@@ -147,3 +147,92 @@ setInterval(()=>{
     ref.cur.textContent = ref.cur.toLocaleString("ru");
   }
 }, 2500);
+
+/* ===== АВТОРИЗАЦИЯ ===== */
+const authModal = document.getElementById("authModal");
+const modalClose = document.getElementById("modalClose");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const loginError = document.getElementById("loginError");
+const regError = document.getElementById("regError");
+const topLoginBtn = document.getElementById("topLoginBtn");
+const bottomLoginBtn = document.getElementById("bottomLoginBtn");
+
+// переключение табов
+document.querySelectorAll(".modal-tab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".modal-tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    const which = tab.dataset.tab;
+    if(which==="login"){loginForm.style.display="flex";registerForm.style.display="none"}
+    else{registerForm.style.display="flex";loginForm.style.display="none"}
+    loginError.textContent="";regError.textContent="";
+  };
+});
+
+// открыть/закрыть модалку
+function openAuth(){authModal.classList.add("open")}
+function closeAuth(){authModal.classList.remove("open");loginError.textContent="";regError.textContent=""}
+topLoginBtn.onclick = openAuth;
+bottomLoginBtn.onclick = openAuth;
+modalClose.onclick = closeAuth;
+authModal.onclick = (e)=>{if(e.target===authModal)closeAuth()};
+
+// регистрация
+registerForm.onsubmit = (e)=>{
+  e.preventDefault();
+  const inputs = registerForm.querySelectorAll("input");
+  const login = inputs[0].value.trim();
+  const pass = inputs[1].value;
+  const pass2 = inputs[2].value;
+  if(pass!==pass2){regError.textContent="Пароли не совпадают";return}
+  if(login.length<3){regError.textContent="Логин минимум 3 символа";return}
+  // сохраняем в localStorage
+  const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
+  if(users[login]){regError.textContent="Такой логин уже занят";return}
+  users[login] = pass;
+  localStorage.setItem("gg_users", JSON.stringify(users));
+  // сразу входим
+  localStorage.setItem("gg_current", login);
+  updateAuthUI();
+  closeAuth();
+  registerForm.reset();
+};
+
+// вход
+loginForm.onsubmit = (e)=>{
+  e.preventDefault();
+  const inputs = loginForm.querySelectorAll("input");
+  const login = inputs[0].value.trim();
+  const pass = inputs[1].value;
+  const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
+  if(!users[login] || users[login]!==pass){loginError.textContent="Неверный логин или пароль";return}
+  localStorage.setItem("gg_current", login);
+  updateAuthUI();
+  closeAuth();
+  loginForm.reset();
+};
+
+// обновить UI после входа/выхода
+function updateAuthUI(){
+  const current = localStorage.getItem("gg_current");
+  if(current){
+    topLoginBtn.textContent = current.toUpperCase();
+    bottomLoginBtn.textContent = current;
+    // клик по имени — выход
+    const logout = ()=>{
+      if(confirm(`Выйти из аккаунта ${current}?`)){
+        localStorage.removeItem("gg_current");
+        updateAuthUI();
+      }
+    };
+    topLoginBtn.onclick = logout;
+    bottomLoginBtn.onclick = logout;
+  } else {
+    topLoginBtn.textContent = "ВОЙТИ";
+    bottomLoginBtn.textContent = "Войти";
+    topLoginBtn.onclick = openAuth;
+    bottomLoginBtn.onclick = openAuth;
+  }
+}
+updateAuthUI();
