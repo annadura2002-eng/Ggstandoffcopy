@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>GGSTAND — Кейсы</title>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800;900&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
@@ -13,7 +13,7 @@
 
   <div class="topbanner">
     <div class="game-sel"><div class="ico">🎮</div><div class="nm">PUBG MOBILE</div><div class="arr">▼</div></div>
-    <button class="btn-login">ВОЙТИ</button>
+    <button class="btn-login" id="topLoginBtn">ВОЙТИ</button>
   </div>
   <div class="rewards">
     <div class="rew"><div class="box">🔫</div><div class="cube">📦</div></div>
@@ -62,12 +62,36 @@
 <div class="tabbar"><div class="in">
   <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>ИГРЫ</div>
   <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v8H4v-8"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7C12 7 9 2 6.5 4S12 7 12 7zM12 7c0 0 3-5 5.5-3S12 7 12 7z"/></svg>БОНУСЫ</div>
-  <button class="enter">Войти</button>
+  <button class="enter" id="bottomLoginBtn">Войти</button>
   <div class="tab"><span class="av">🎭</span>ИВЕНТ</div>
   <div class="tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>МЕНЮ</div>
 </div></div>
 
+<!-- МОДАЛКА АВТОРИЗАЦИИ -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="login">Вход</button>
+      <button class="modal-tab" data-tab="register">Регистрация</button>
+    </div>
+    <form id="loginForm" class="modal-form">
+      <input type="text" placeholder="Логин" required autocomplete="username">
+      <input type="password" placeholder="Пароль" required autocomplete="current-password">
+      <button type="submit" class="modal-submit">Войти</button>
+      <div class="modal-error" id="loginError"></div>
+    </form>
+    <form id="registerForm" class="modal-form" style="display:none">
+      <input type="text" placeholder="Придумай логин" required autocomplete="username">
+      <input type="password" placeholder="Придумай пароль" required minlength="4" autocomplete="new-password">
+      <input type="password" placeholder="Повтори пароль" required autocomplete="new-password">
+      <button type="submit" class="modal-submit">Создать аккаунт</button>
+      <div class="modal-error" id="regError"></div>
+    </form>
+  </div>
+</div>
+
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
-                                                                                                                                                   </html>
+</html>
