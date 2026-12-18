@@ -16,7 +16,8 @@ function caseHTML(c, locked){
     ? `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`
     : `<div class="price">${c.p} <span class="c">G</span></div>`;
   const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
-  return `<div class="cs ${locked?"lk":""}">
+  const rar = (c.r||["","","",""]).filter(Boolean).join(",");
+  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
     <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
     ${price}<div class="rar">${rarHTML(c.r)}</div>
     <div class="nm">${c.n}</div>${prog}</div>`;
@@ -24,13 +25,15 @@ function caseHTML(c, locked){
 
 function caseInner(c){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
-  return `<div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div>`;
+  const rar = (c.r||["","","",""]).filter(Boolean).join(",");
+  return `<div class="cs" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div></div>`;
 }
 
 const root = document.getElementById("root");
-DATA.forEach(sec=>{
+DATA.forEach((sec,i)=>{
   const el = document.createElement("div");
   el.className = "sec";
+  el.id = "sec-"+i;
   let html = `<div class="sh"><div class="t">${sec.icon||""} ${sec.title}</div><button class="cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button></div>`;
   if(sec.extras){
     html += `<div class="extras">`;
@@ -54,9 +57,10 @@ DATA.forEach(sec=>{
   root.appendChild(el);
 });
 
-/* ===== карусель оружейной ===== */
+/* ===== карусель ===== */
 const weapSec = document.createElement("div");
 weapSec.className = "sec";
+weapSec.id = "sec-weap";
 weapSec.innerHTML = `
   <div class="sh"><div class="t">🔫 Оружейная</div><button class="cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button></div>
   <div class="carousel-wrap">
@@ -97,9 +101,19 @@ snow();
 
 /* ===== меню категорий ===== */
 const sel = document.getElementById("catSel");
-const menu = document.getElementById("catMenu");
-sel.onclick = ()=>{sel.classList.toggle("open");menu.classList.toggle("open")};
-document.addEventListener("click",e=>{if(!sel.contains(e.target)){sel.classList.remove("open");menu.classList.remove("open")}});
+const catMenu = document.getElementById("catMenu");
+DATA.forEach((sec,i)=>{
+  const d = document.createElement("div");
+  d.innerHTML = `<span class="mi">${sec.icon||"📦"}</span> ${sec.title}`;
+  d.onclick = ()=>{
+    const target = document.getElementById("sec-"+i);
+    if(target) target.scrollIntoView({behavior:"smooth",block:"start"});
+    catMenu.classList.remove("open"); sel.classList.remove("open");
+  };
+  catMenu.appendChild(d);
+});
+sel.onclick = ()=>{sel.classList.toggle("open");catMenu.classList.toggle("open")};
+document.addEventListener("click",e=>{if(!sel.contains(e.target)){sel.classList.remove("open");catMenu.classList.remove("open")}});
 
 /* ===== счётчики футера ===== */
 const counters = document.querySelectorAll("[data-count]");
@@ -115,7 +129,7 @@ const anim = (el)=>{
 const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){anim(e.target);io.unobserve(e.target)}}));
 counters.forEach(c=>io.observe(c));
 
-/* ===== живые счётчики открытых кейсов ===== */
+/* ===== живые счётчики ===== */
 const progRefs = [];
 document.querySelectorAll(".prog").forEach(el=>{
   const cur = +el.querySelector(".cur").textContent.replace(/\s/g,"");
@@ -124,7 +138,6 @@ document.querySelectorAll(".prog").forEach(el=>{
   const tb  = el.querySelector(".tb");
   progRefs.push({el, cur, max, fl, tb});
 });
-
 setInterval(()=>{
   const hits = 1 + Math.floor(Math.random()*4);
   for(let i=0;i<hits;i++){
@@ -155,7 +168,6 @@ const logoutSub = document.getElementById("logoutSub");
 const logoutCancel = document.getElementById("logoutCancel");
 const logoutConfirm = document.getElementById("logoutConfirm");
 
-// переключение табов
 document.querySelectorAll(".modal-tab").forEach(tab=>{
   tab.onclick = ()=>{
     document.querySelectorAll(".modal-tab").forEach(t=>t.classList.remove("active"));
@@ -167,11 +179,9 @@ document.querySelectorAll(".modal-tab").forEach(tab=>{
   };
 });
 
-// открыть/закрыть авторизацию
 function openAuth(){authModal.classList.add("open")}
 function closeAuth(){authModal.classList.remove("open");loginError.textContent="";regError.textContent=""}
 
-// открыть/закрыть выход
 function openLogout(){
   const current = localStorage.getItem("gg_current");
   logoutSub.textContent = `Ты выйдешь из аккаунта "${current}"`;
@@ -179,28 +189,24 @@ function openLogout(){
 }
 function closeLogout(){logoutModal.classList.remove("open")}
 
-// кнопки
-topLoginBtn.onclick = ()=>{
+function handleLoginClick(){
   const current = localStorage.getItem("gg_current");
   if(current) openLogout(); else openAuth();
-};
-bottomLoginBtn.onclick = ()=>{
-  const current = localStorage.getItem("gg_current");
-  if(current) openLogout(); else openAuth();
-};
+}
+topLoginBtn.onclick = handleLoginClick;
+bottomLoginBtn.onclick = handleLoginClick;
+
 modalClose.onclick = closeAuth;
 authModal.onclick = (e)=>{if(e.target===authModal)closeAuth()};
 logoutModal.onclick = (e)=>{if(e.target===logoutModal)closeLogout()};
 logoutCancel.onclick = closeLogout;
 
-// подтверждение выхода
 logoutConfirm.onclick = ()=>{
   localStorage.removeItem("gg_current");
   updateAuthUI();
   closeLogout();
 };
 
-// регистрация
 registerForm.onsubmit = (e)=>{
   e.preventDefault();
   const inputs = registerForm.querySelectorAll("input");
@@ -219,7 +225,6 @@ registerForm.onsubmit = (e)=>{
   registerForm.reset();
 };
 
-// вход
 loginForm.onsubmit = (e)=>{
   e.preventDefault();
   const inputs = loginForm.querySelectorAll("input");
@@ -233,7 +238,6 @@ loginForm.onsubmit = (e)=>{
   loginForm.reset();
 };
 
-// обновить UI
 function updateAuthUI(){
   const current = localStorage.getItem("gg_current");
   if(current){
@@ -245,3 +249,44 @@ function updateAuthUI(){
   }
 }
 updateAuthUI();
+
+/* ===== ПАНЕЛЬ ФИЛЬТРА ===== */
+const filterBtn = document.getElementById("filterBtn");
+const filterOverlay = document.getElementById("filterOverlay");
+const fClose = document.getElementById("fClose");
+const fClear = document.getElementById("fClear");
+const fName = document.getElementById("fName");
+const fMin = document.getElementById("fMin");
+const fMax = document.getElementById("fMax");
+const adrenCells = document.querySelectorAll(".f-adren-cell");
+
+filterBtn.onclick = ()=> filterOverlay.classList.add("open");
+fClose.onclick = ()=> filterOverlay.classList.remove("open");
+filterOverlay.onclick = (e)=>{ if(e.target===filterOverlay) filterOverlay.classList.remove("open"); };
+
+adrenCells.forEach(cell=>{ cell.onclick = ()=> cell.classList.toggle("sel"); });
+
+fClear.onclick = ()=>{
+  fName.value=""; fMin.value=0; fMax.value=29999;
+  adrenCells.forEach(c=>c.classList.remove("sel"));
+  applyFilter();
+};
+
+[fName,fMin,fMax].forEach(el=> el.addEventListener("input", applyFilter));
+adrenCells.forEach(el=> el.addEventListener("click", applyFilter));
+
+function applyFilter(){
+  const q = fName.value.trim().toLowerCase();
+  const lo = +fMin.value || 0;
+  const hi = +fMax.value || Infinity;
+  const levels = [...adrenCells].filter(c=>c.classList.contains("sel")).map(c=>c.dataset.lvl);
+  document.querySelectorAll(".cs[data-name]").forEach(card=>{
+    const name = card.dataset.name;
+    const price = +card.dataset.price;
+    const rar = card.dataset.rar ? card.dataset.rar.split(",") : [];
+    const okName = !q || name.includes(q);
+    const okPrice = price>=lo && price<=hi;
+    const okLvl = levels.length===0 || levels.some(l=>rar.includes(l));
+    card.style.display = (okName && okPrice && okLvl) ? "" : "none";
+  });
+                                            }
