@@ -15,12 +15,12 @@ const DATA = [
  ]},
  {title:"Прокачка инвентаря", icon:"🔑", extras:[
    {type:"banner",text:"Кейсы Паубг Мобайл бесплатно"}], items:[
-   {n:"Starter",p:100,r:["g","","",""],h:"#2a4a3a",img:"starter",unlock:true},
-   {n:"Epic",p:500,r:["g","","",""],h:"#4a2a5a",img:"epic",unlock:true},
-   {n:"Legendary",p:1000,r:["g","","",""],h:"#4a4a2a",img:"legendary",unlock:true},
-   {n:"Mythic",p:5000,r:["g","","",""],h:"#5a2a2a",img:"mythic",unlock:true},
-   {n:"Ultimate",p:10000,r:["g","","",""],h:"#5a4a2a",img:"ultimate",unlock:true},
-   {n:"Diamond",p:30000,r:["g","","",""],h:"#2a4a5a",img:"diamond",unlock:true},
+   {n:"Starter",lk:true,unlockAt:100,h:"#2a4a3a",img:"starter"},
+   {n:"Epic",lk:true,unlockAt:500,h:"#4a2a5a",img:"epic"},
+   {n:"Legendary",lk:true,unlockAt:1000,h:"#4a4a2a",img:"legendary"},
+   {n:"Mythic",lk:true,unlockAt:5000,h:"#5a2a2a",img:"mythic"},
+   {n:"Ultimate",lk:true,unlockAt:10000,h:"#5a4a2a",img:"ultimate"},
+   {n:"Diamond",lk:true,unlockAt:30000,h:"#2a4a5a",img:"diamond"},
  ]},
  {title:"Лимитированная серия", icon:"⏳", items:[
    {n:"Джуди Хопс",p:239,badge:"new",r:["","y","",""],prog:{c:2950,m:5000},h:"#3a4a5a",img:"judy-hopps"},
@@ -109,13 +109,10 @@ const WEAPONS = [
   {n:"AKM",p:219,h:"#5a3a2a",img:"akm"},
 ];
 
-// Методы оплаты
 const PAY_METHODS = [
-  // КАРТЫ
   {id:"sbp",name:"СБП",cat:"cards",icon:"СБП",sub:"Система быстрых платежей",color:"#5b8def"},
   {id:"sbp2",name:"СБП",cat:"cards",icon:"СБП",sub:"Giftcard",color:"#5b8def",badge:"GIFTCARD"},
   {id:"visa",name:"VISA / МИР",cat:"cards",icon:"VISA",sub:"Giftcard",color:"#1a1f71",badge:"GIFTCARD"},
-  // КОШЕЛЬКИ
   {id:"yoomoney",name:"ЮMoney",cat:"wallets",icon:"Ю",sub:"money",color:"#8b3dff"},
   {id:"binance",name:"Binance",cat:"wallets",icon:"B",sub:"BINANCE",color:"#f0b90b"},
   {id:"bitcoin",name:"Bitcoin",cat:"wallets",icon:"₿",sub:"bitcoin",color:"#f7931a",badge:"BITCOIN"},
@@ -144,7 +141,6 @@ const PAY_METHODS = [
   {id:"skins",name:"Skins",cat:"wallets",icon:"SKINS",sub:"BACK",color:"#4a6cf7",badge:"Skins"},
   {id:"sol",name:"Solana",cat:"wallets",icon:"S",sub:"",color:"#9945ff",badge:"SOL"},
   {id:"yota",name:"Yota",cat:"wallets",icon:"Y",sub:"YOTA",color:"#00a8e8"},
-  // ТЕЛЕФОН
   {id:"mts",name:"МТС",cat:"phone",icon:"МТС",sub:"",color:"#e30611"},
   {id:"tele2",name:"Tele2",cat:"phone",icon:"TELE2",sub:"",color:"#000"},
   {id:"beeline",name:"Билайн",cat:"phone",icon:"Б",sub:"билайн",color:"#ffcc00"},
