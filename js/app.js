@@ -1,1 +1,123 @@
-function rarHTML(r){return (r||["","","",""]).map(x=>`<i class="${x}"></i>`
+/* ===== рендер ===== */
+function rarHTML(r){return (r||["","","",""]).map(x=>`<i class="${x}"></i>`).join("");}
+
+function artHTML(c){
+  const img = c.img
+    ? `<img class="real" src="assets/${c.img}.png" alt="" loading="lazy"
+        onerror="this.style.display='none';this.parentNode.querySelector('.bx').style.display='block'">`
+    : "";
+  const fb  = `<div class="bx" style="${c.img?'display:none':''}">📦</div>`;
+  return `<div class="gl"></div>${img}${fb}<div class="wm">GGSTAND</div>`;
+}
+
+function caseHTML(c, locked){
+  const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
+  const price = locked
+    ? `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`
+    : `<div class="price">${c.p} <span class="c">G</span></div>`;
+  const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
+  return `<div class="cs ${locked?"lk":""}">
+    <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
+    ${price}<div class="rar">${rarHTML(c.r)}</div>
+    <div class="nm">${c.n}</div>${prog}</div>`;
+}
+
+function caseInner(c){
+  const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
+  return `${badge}${artHTML(c)}<div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div>`;
+}
+
+const root = document.getElementById("root");
+DATA.forEach(sec=>{
+  const el = document.createElement("div");
+  el.className = "sec";
+  let html = `<div class="sh"><div class="t">${sec.icon||""} ${sec.title}</div><button class="cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button></div>`;
+  if(sec.extras){
+    html += `<div class="extras">`;
+    sec.extras.forEach(e=>{
+      if(e.type==="banner") html += `<div class="banner">${e.text}</div>`;
+      if(e.type==="timer")  html += `<div class="timer-box">🕐 ${e.text}</div>`;
+    });
+    html += `</div>`;
+  }
+  if(sec.row3){
+    html += `<div class="row3">`;
+    sec.items.forEach(c=>{ html += `<div class="cs ${c.full?"full":""}">`+caseInner(c)+`</div>`; });
+    html += `</div>`;
+  } else {
+    html += `<div class="grid">`;
+    sec.items.forEach(c=>{ html += caseHTML(c, c.lk); });
+    html += `</div>`;
+  }
+  el.innerHTML = html;
+  el.querySelector(".cb").onclick = ()=> el.classList.toggle("col");
+  root.appendChild(el);
+});
+
+/* ===== карусель оружейной ===== */
+const weapSec = document.createElement("div");
+weapSec.className = "sec";
+weapSec.innerHTML = `
+  <div class="sh"><div class="t">🔫 Оружейная</div><button class="cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button></div>
+  <div class="carousel-wrap">
+    <div class="carousel-bg"></div>
+    <div class="carousel">
+      <button class="car-btn prev">◀</button>
+      <div class="carousel-track" id="carTrack">
+        ${WEAPONS.map(w=>`<div class="carousel-item"><div class="art" style="--h:${w.h}">${artHTML(w)}</div><div class="price">${w.p} <span class="c">G</span></div><div class="nm">${w.n}</div></div>`).join("")}
+      </div>
+      <button class="car-btn next">▶</button>
+    </div>
+  </div>`;
+weapSec.querySelector(".cb").onclick = ()=> weapSec.classList.toggle("col");
+weapSec.querySelector(".prev").onclick = ()=> document.getElementById("carTrack").scrollBy({left:-220,behavior:"smooth"});
+weapSec.querySelector(".next").onclick = ()=> document.getElementById("carTrack").scrollBy({left:220,behavior:"smooth"});
+root.appendChild(weapSec);
+
+/* ===== снег ===== */
+const cvs = document.getElementById("snow");
+const ctx = cvs.getContext("2d");
+let W,H,flakes=[];
+function resize(){W=cvs.width=innerWidth;H=cvs.height=innerHeight}
+resize();addEventListener("resize",resize);
+for(let i=0;i<80;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,s:Math.random()*.5+.2,w:Math.random()*.5-.25});
+function snow(){
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle="#fff";
+  flakes.forEach(f=>{
+    ctx.globalAlpha=.6;
+    ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();
+    f.y+=f.s;f.x+=f.w;
+    if(f.y>H){f.y=-5;f.x=Math.random()*W}
+    if(f.x>W)f.x=0;if(f.x<0)f.x=W;
+  });
+  requestAnimationFrame(snow);
+}
+snow();
+
+/* ===== меню категорий ===== */
+const sel = document.getElementById("catSel");
+const menu = document.getElementById("catMenu");
+sel.onclick = ()=>{sel.classList.toggle("open");menu.classList.toggle("open")};
+document.addEventListener("click",e=>{if(!sel.contains(e.target)){sel.classList.remove("open");menu.classList.remove("open")}});
+
+/* ===== таймер ивента ===== */
+let evDays=47,evH=1,evM=42,evS=19;
+setInterval(()=>{
+  evS--;if(evS<0){evS=59;evM--}if(evM<0){evM=59;evH--}if(evH<0){evH=23;evDays--}
+  document.getElementById("eventTimer").textContent = `${evDays} ДНЕЙ ${String(evH).padStart(2,"0")}:${String(evM).padStart(2,"0")}:${String(evS).padStart(2,"0")}`;
+},1000);
+
+/* ===== счётчики ===== */
+const counters = document.querySelectorAll("[data-count]");
+const anim = (el)=>{
+  const target = +el.dataset.count, dur = 2000, start = performance.now();
+  const step = (t)=>{
+    const p = Math.min((t-start)/dur,1), ease = 1-Math.pow(1-p,3);
+    el.textContent = Math.floor(target*ease).toLocaleString("ru");
+    if(p<1) requestAnimationFrame(step); else el.textContent = target.toLocaleString("ru");
+  };
+  requestAnimationFrame(step);
+};
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){anim(e.target);io.unobserve(e.target)}}));
+counters.forEach(c=>io.observe(c));
