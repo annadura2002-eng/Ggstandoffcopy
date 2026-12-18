@@ -26,15 +26,14 @@ body{padding-bottom:100px}
 /* запрет зума на мобильной */
 @media(max-width:767px){
   html{touch-action:manipulation}
-  input,select,textarea{font-size:16px} /* чтобы iOS не зумил инпуты */
+  input,select,textarea{font-size:16px}
 }
 
 /* верхний баннер */
 .topbanner{background:linear-gradient(180deg,#1a1a22,#0b0b0f);padding:10px 12px 14px;display:flex;align-items:center;gap:10px}
 .game-sel{display:flex;align-items:center;gap:8px;background:#1a1a22;border:1px solid var(--line);border-radius:12px;padding:8px 12px;flex:1}
-.game-sel .ico{width:28px;height:28px;border-radius:6px;background:#2a2a32;display:grid;place-items:center;font-size:14px}
+.game-sel .ico{width:28px;height:28px;border-radius:6px;background:#2a2a32;display:grid;place-items:center}
 .game-sel .nm{font-weight:800;font-size:14px;color:var(--orange)}
-.game-sel .arr{color:var(--muted);font-size:12px}
 .btn-login{background:var(--orange2);color:var(--orangeT);font-weight:800;font-size:14px;border:0;border-radius:12px;padding:10px 22px;cursor:pointer}
 .rewards{display:flex;gap:8px;padding:0 12px 12px;overflow-x:auto}
 .rew{flex:0 0 calc(33.33% - 6px);height:70px;border-radius:10px;background:linear-gradient(135deg,#2a1a2a,#1a1a22);border:1px solid var(--line);position:relative;display:grid;place-items:center}
@@ -43,15 +42,6 @@ body{padding-bottom:100px}
 .online{flex:0 0 80px;text-align:center}
 .online .num{font-weight:900;font-size:18px}
 .online .lbl{font-size:10px;color:var(--muted);letter-spacing:.5px}
-
-/* баннер ивента */
-.event-banner{margin:0 12px 16px;border-radius:16px;overflow:hidden;position:relative;height:220px;background:#0b1a2a}
-.event-banner .title{position:absolute;top:16px;left:16px;font-family:"Rubik";font-weight:900;font-size:28px;color:#fff;text-shadow:0 2px 8px #000,0 0 20px #4fc3f7}
-.event-banner .title span{color:#4fc3f7}
-.event-banner .prize{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,#7b3fa0,#3a5fa0);padding:8px 18px;border-radius:20px;font-weight:800;font-size:14px;color:#fff;white-space:nowrap}
-.event-banner .prize b{color:var(--orange2)}
-.event-banner .cta{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#d94a7a,#a040a0);padding:12px 28px;border-radius:14px;font-weight:800;font-size:15px;color:#fff;cursor:pointer}
-.event-banner .timer{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-weight:800;font-size:14px;letter-spacing:.5px}
 
 /* шапка кейсов */
 .top{position:sticky;top:0;z-index:5;padding-top:8px;background:linear-gradient(var(--bg) 70%,transparent)}
@@ -105,7 +95,7 @@ body{padding-bottom:100px}
 .banner{background:#15151b;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;font-weight:800;font-size:15px}
 .timer-box{background:#15151b;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;font-weight:800;color:#cfcfd6;font-size:18px;letter-spacing:1px}
 
-/* row3 — фикс наложения */
+/* row3 */
 .row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .row3 .cs.full{grid-column:1 / -1}
 
@@ -147,12 +137,13 @@ body{padding-bottom:100px}
 .tab svg{width:22px;height:22px}
 .tab.on{color:#e7e7ee}
 .tab .av{width:24px;height:24px;border-radius:50%;background:#333;display:grid;place-items:center;font-size:14px}
-.enter{flex:0 0 auto;background:var(--orange2);color:var(--orangeT);font-weight:800;font-size:15px;border:0;border-radius:14px;padding:12px 26px;cursor:pointer;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.enter{flex:0 0 auto;background:var(--orange2);color:var(--orangeT);font-weight:800;font-size:15px;border:0;border-radius:14px;padding:12px 20px;cursor:pointer;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ===== МОДАЛКА АВТОРИЗАЦИИ ===== */
+/* ===== МОДАЛКИ ===== */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
 .modal-overlay.open{display:flex}
 .modal{background:#15151b;border:1px solid var(--line);border-radius:18px;padding:24px;width:100%;max-width:360px;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.7)}
+.modal.small{max-width:320px;padding:24px 20px;text-align:center}
 .modal-close{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;background:#1a1a22;border:1px solid var(--line);color:#cfcfd6;font-size:16px;cursor:pointer;display:grid;place-items:center}
 .modal-tabs{display:flex;gap:8px;margin-bottom:20px}
 .modal-tab{flex:1;padding:10px;border-radius:10px;background:#1a1a22;border:1px solid var(--line);color:var(--muted);font-weight:700;font-size:14px;cursor:pointer}
@@ -162,3 +153,11 @@ body{padding-bottom:100px}
 .modal-form input:focus{outline:none;border-color:var(--orange)}
 .modal-submit{width:100%;padding:14px;border-radius:12px;background:var(--orange2);color:var(--orangeT);font-weight:800;font-size:15px;border:0;cursor:pointer;font-family:inherit}
 .modal-error{color:var(--r);font-size:13px;text-align:center;min-height:18px}
+
+/* модалка выхода */
+.logout-title{font-family:"Rubik";font-weight:800;font-size:18px;color:var(--cream);margin-bottom:8px}
+.logout-sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.logout-buttons{display:flex;gap:10px}
+.logout-btn{flex:1;padding:12px;border-radius:12px;font-weight:700;font-size:14px;border:0;cursor:pointer;font-family:inherit}
+.logout-btn.cancel{background:#1a1a22;color:var(--cream);border:1px solid var(--line)}
+.logout-btn.confirm{background:var(--r);color:#fff}
