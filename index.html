@@ -12,21 +12,27 @@
 <div class="wrap">
 
   <div class="topbanner">
-    <div class="game-sel"><div class="ico">🎮</div><div class="nm">PUBG MOBILE</div><div class="arr">▼</div></div>
+    <div class="game-sel">
+      <div class="ico">
+        <!-- SVG шлем PUBG -->
+        <svg viewBox="0 0 32 32" width="22" height="22" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 4C10 4 6 8 6 14V20C6 22 8 24 10 24H22C24 24 26 22 26 20V14C26 8 22 4 16 4Z" fill="#c8a84e" stroke="#8a6f2e" stroke-width="1.5"/>
+          <path d="M8 16H24V20C24 21 23 22 22 22H10C9 22 8 21 8 20V16Z" fill="#a08030"/>
+          <rect x="10" y="12" width="12" height="4" rx="1" fill="#2a2a2a"/>
+          <circle cx="16" cy="14" r="1.5" fill="#4fc3f7"/>
+          <path d="M12 22V26C12 27 13 28 14 28H18C19 28 20 27 20 26V22" fill="#8a6f2e" stroke="#6b5520" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="nm">PUBG MOBILE</div>
+    </div>
     <button class="btn-login" id="topLoginBtn">ВОЙТИ</button>
   </div>
+
   <div class="rewards">
     <div class="rew"><div class="box">🔫</div><div class="cube">📦</div></div>
     <div class="rew"><div class="box">👤</div><div class="cube">📦</div></div>
     <div class="rew"><div class="box">🎭</div><div class="cube">📦</div></div>
     <div class="online"><div class="num">1 197</div><div class="lbl">ОНЛАЙН</div></div>
-  </div>
-
-  <div class="event-banner">
-    <div class="title">HOLIDAY<br><span>DEFENSE</span></div>
-    <div class="prize"><b>100 000 G</b> Призовой фонд</div>
-    <div class="cta">К ИВЕНТУ 🏠</div>
-    <div class="timer" id="eventTimer">47 ДНЕЙ 01:42:19</div>
   </div>
 
   <div class="top">
@@ -91,7 +97,19 @@
   </div>
 </div>
 
+<!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ ВЫХОДА -->
+<div class="modal-overlay" id="logoutModal">
+  <div class="modal small">
+    <div class="logout-title">Выйти из аккаунта?</div>
+    <div class="logout-sub" id="logoutSub"></div>
+    <div class="logout-buttons">
+      <button class="logout-btn cancel" id="logoutCancel">Отмена</button>
+      <button class="logout-btn confirm" id="logoutConfirm">Выйти</button>
+    </div>
+  </div>
+</div>
+
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
-</html>
+</html> й
