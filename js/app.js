@@ -17,10 +17,12 @@ function caseHTML(c, locked){
     : `<div class="price">${c.p} <span class="c">G</span></div>`;
   const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
-  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
+  const unlockBtn = c.unlock ? `<button class="unlock-btn" data-price="${c.p}" data-name="${c.n}">Открыть за ${c.p} G</button>` : "";
+  const unlocked = c.unlock && isUnlocked(c.n) ? " unlocked" : "";
+  return `<div class="cs ${locked?"lk":""} ${c.unlock?"unlockable"+unlocked:""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
     <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
     ${price}<div class="rar">${rarHTML(c.r)}</div>
-    <div class="nm">${c.n}</div>${prog}</div>`;
+    <div class="nm">${c.n}</div>${prog}${unlockBtn}</div>`;
 }
 
 function caseInner(c){
@@ -242,13 +244,151 @@ function updateAuthUI(){
   const current = localStorage.getItem("gg_current");
   if(current){
     topLoginBtn.textContent = current.toUpperCase();
-    bottomLoginBtn.textContent = current;
+    topLoginBtn.onclick = openLogout;
+    bottomLoginBtn.className = "enter balance-btn";
+    bottomLoginBtn.innerHTML = `<span class="bb-plus">+</span><span class="bb-amt">${getBalance().toFixed(2)} G</span>`;
+    bottomLoginBtn.onclick = openDeposit;
   } else {
     topLoginBtn.textContent = "ВОЙТИ";
+    topLoginBtn.onclick = openAuth;
+    bottomLoginBtn.className = "enter";
     bottomLoginBtn.textContent = "Войти";
+    bottomLoginBtn.onclick = openAuth;
   }
 }
-updateAuthUI();
+
+/* ===== РАЗБЛОКИРОВКА КЕЙСОВ ===== */
+function getUnlocked(){return JSON.parse(localStorage.getItem("gg_unlocked")||"[]")}
+function isUnlocked(n){return getUnlocked().includes(n)}
+function unlockCase(n){const u=getUnlocked();if(!u.includes(n)){u.push(n);localStorage.setItem("gg_unlocked",JSON.stringify(u))}}
+
+document.addEventListener("click",(e)=>{
+  const btn = e.target.closest(".unlock-btn");
+  if(!btn) return;
+  const price = +btn.dataset.price;
+  const name = btn.dataset.name;
+  const bal = getBalance();
+  if(bal < price){showToast(`Недостаточно G. Нужно ${price} G`);return}
+  setBalance(bal - price);
+  unlockCase(name);
+  btn.closest(".cs").classList.add("unlocked");
+  btn.textContent = "Открыто ✓";
+  showToast(`Кейс "${name}" разблокирован!`);
+  updateBalanceUI();
+});
+
+/* ===== БАЛАНС ===== */
+function getBalance(){return +localStorage.getItem("gg_balance")||0}
+function setBalance(v){localStorage.setItem("gg_balance",v)}
+
+/* ===== СТРАНИЦА ПОПОЛНЕНИЯ ===== */
+const depositPage = document.getElementById("depositPage");
+const depositBack = document.getElementById("depositBack");
+const methodsGrid = document.getElementById("methodsGrid");
+const payForm = document.getElementById("payForm");
+const depositContent = document.getElementById("depositContent");
+const pfSelName = document.getElementById("pfSelName");
+const pfSelLogo = document.getElementById("pfSelLogo");
+const pfBack = document.getElementById("pfBack");
+const pfAmount = document.getElementById("pfAmount");
+const pfTotal = document.getElementById("pfTotal");
+const pfBonus = document.getElementById("pfBonus");
+const pfSubmit = document.getElementById("pfSubmit");
+const pfAgree = document.getElementById("pfAgree");
+const pcbAdd = document.getElementById("pcbAdd");
+const pcbGet = document.getElementById("pcbGet");
+const pcbFill = document.getElementById("pcbFill");
+const depositBalance = document.getElementById("depositBalance");
+
+function openDeposit(){
+  depositPage.classList.add("open");
+  payForm.style.display = "none";
+  depositContent.style.display = "block";
+  depositBalance.textContent = getBalance().toFixed(2) + " G";
+  renderMethods("all");
+}
+depositBack.onclick = ()=> depositPage.classList.remove("open");
+
+document.querySelectorAll(".mtab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".mtab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    renderMethods(tab.dataset.cat);
+  };
+});
+
+function renderMethods(cat){
+  const filtered = cat==="all" ? PAY_METHODS : PAY_METHODS.filter(m=>m.cat===cat);
+  methodsGrid.innerHTML = filtered.map(m=>`
+    <div class="method-card" data-id="${m.id}">
+      ${m.badge?`<div class="mc-badge">${m.badge}</div>`:""}
+      <div class="mc-icon" style="color:${m.color}">${m.icon}</div>
+      ${m.sub?`<div class="mc-sub">${m.sub}</div>`:""}
+    </div>
+  `).join("");
+  methodsGrid.querySelectorAll(".method-card").forEach(card=>{
+    card.onclick = ()=> openPayForm(card.dataset.id);
+  });
+}
+
+function openPayForm(id){
+  const m = PAY_METHODS.find(x=>x.id===id);
+  if(!m) return;
+  pfSelName.textContent = m.name.toUpperCase();
+  pfSelLogo.textContent = m.icon;
+  pfSelLogo.style.color = m.color;
+  depositContent.style.display = "none";
+  payForm.style.display = "block";
+  pfAmount.value = 100;
+  updatePayTotal();
+}
+pfBack.onclick = ()=>{
+  payForm.style.display = "none";
+  depositContent.style.display = "block";
+};
+
+document.querySelectorAll(".pf-q").forEach(q=>{
+  q.onclick = ()=>{
+    pfAmount.value = q.dataset.v;
+    updatePayTotal();
+  };
+});
+pfAmount.addEventListener("input", updatePayTotal);
+
+function updatePayTotal(){
+  const v = +pfAmount.value || 0;
+  const bonus = v >= 100 ? 20 : 0;
+  const total = v + bonus;
+  pfTotal.textContent = total + " G";
+  pfBonus.style.display = v >= 100 ? "flex" : "none";
+  const need = Math.max(0, 200 - v);
+  pcbAdd.textContent = need + " G";
+  pcbGet.textContent = "+" + (v >= 200 ? 30 : 20) + " 🍪";
+  const pct = Math.min(100, (v/200)*100);
+  pcbFill.style.width = pct + "%";
+}
+
+pfSubmit.onclick = ()=>{
+  if(!pfAgree.checked){showToast("Прими условия соглашения");return}
+  const v = +pfAmount.value || 0;
+  if(v < 100){showToast("Минимум 100 G");return}
+  const bonus = v >= 100 ? 20 : 0;
+  const total = v + bonus;
+  setBalance(getBalance() + total);
+  updateAuthUI();
+  depositBalance.textContent = getBalance().toFixed(2) + " G";
+  showToast(`Ваш баланс пополнен на ${total} G`);
+  payForm.style.display = "none";
+  depositContent.style.display = "block";
+  pfAgree.checked = false;
+};
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2500);
+}
 
 /* ===== ПАНЕЛЬ ФИЛЬТРА ===== */
 const filterBtn = document.getElementById("filterBtn");
@@ -289,4 +429,6 @@ function applyFilter(){
     const okLvl = levels.length===0 || levels.some(l=>rar.includes(l));
     card.style.display = (okName && okPrice && okLvl) ? "" : "none";
   });
-                                            }
+}
+
+updateAuthUI();
