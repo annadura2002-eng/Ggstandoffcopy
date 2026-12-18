@@ -12,17 +12,28 @@ function artHTML(c){
 
 function caseHTML(c, locked){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
+  const rar = (c.r||["","","",""]).filter(Boolean).join(",");
+
+  // прокачка инвентаря — порог трат за 24ч
+  if(c.unlockAt){
+    const done = getSpend24h() >= c.unlockAt;
+    const price = done
+      ? `<button class="open-btn" data-open="${c.n}">Открыть</button>`
+      : `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
+         <div class="unlock-hint">Потрать <b>${c.unlockAt} G</b> за 24ч<br>(${Math.min(getSpend24h(),c.unlockAt)} / ${c.unlockAt} G)</div>`;
+    return `<div class="cs ${done?"unlocked-case":""}" data-name="${c.n.toLowerCase()}" data-price="${c.unlockAt}" data-rar="${rar}" data-unlock="${c.unlockAt}">
+      <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
+      ${price}</div>`;
+  }
+
   const price = locked
     ? `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`
     : `<div class="price">${c.p} <span class="c">G</span></div>`;
   const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
-  const rar = (c.r||["","","",""]).filter(Boolean).join(",");
-  const unlockBtn = c.unlock ? `<button class="unlock-btn" data-price="${c.p}" data-name="${c.n}">Открыть за ${c.p} G</button>` : "";
-  const unlocked = c.unlock && isUnlocked(c.n) ? " unlocked" : "";
-  return `<div class="cs ${locked?"lk":""} ${c.unlock?"unlockable"+unlocked:""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
+  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
     <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
     ${price}<div class="rar">${rarHTML(c.r)}</div>
-    <div class="nm">${c.n}</div>${prog}${unlockBtn}</div>`;
+    <div class="nm">${c.n}</div>${prog}</div>`;
 }
 
 function caseInner(c){
@@ -240,6 +251,10 @@ loginForm.onsubmit = (e)=>{
   loginForm.reset();
 };
 
+/* ===== БАЛАНС ===== */
+function getBalance(){return +localStorage.getItem("gg_balance")||0}
+function setBalance(v){localStorage.setItem("gg_balance",v)}
+
 function updateAuthUI(){
   const current = localStorage.getItem("gg_current");
   if(current){
@@ -257,29 +272,76 @@ function updateAuthUI(){
   }
 }
 
-/* ===== РАЗБЛОКИРОВКА КЕЙСОВ ===== */
-function getUnlocked(){return JSON.parse(localStorage.getItem("gg_unlocked")||"[]")}
-function isUnlocked(n){return getUnlocked().includes(n)}
-function unlockCase(n){const u=getUnlocked();if(!u.includes(n)){u.push(n);localStorage.setItem("gg_unlocked",JSON.stringify(u))}}
+/* ===== ТРАТЫ ЗА 24 ЧАСА + ПРОКАЧКА ===== */
+function getSpendLog(){return JSON.parse(localStorage.getItem("gg_spend")||"[]")}
+function recordSpend(v){
+  const log = getSpendLog().filter(e => Date.now()-e.t < 24*60*60*1000);
+  log.push({t:Date.now(), v:v});
+  localStorage.setItem("gg_spend", JSON.stringify(log));
+}
+function getSpend24h(){
+  return getSpendLog().reduce((s,e)=> s + (Date.now()-e.t < 24*60*60*1000 ? e.v : 0), 0);
+}
 
+function refreshUnlocks(){
+  document.querySelectorAll(".cs[data-unlock]").forEach(card=>{
+    const need = +card.dataset.unlock;
+    const done = getSpend24h() >= need;
+    card.classList.toggle("unlocked-case", done);
+    const art = card.querySelector(".art");
+    const oldBtn = card.querySelector(".open-btn");
+    const oldLock = card.querySelector(".price.lk");
+    const oldHint = card.querySelector(".unlock-hint");
+    const name = card.querySelector(".nm") ? card.querySelector(".nm").textContent : "";
+    if(done){
+      if(oldLock) oldLock.remove();
+      if(oldHint) oldHint.remove();
+      if(!oldBtn){
+        const b = document.createElement("button");
+        b.className = "open-btn";
+        b.dataset.open = name;
+        b.textContent = "Открыть";
+        card.appendChild(b);
+      }
+    } else {
+      if(oldBtn) oldBtn.remove();
+      if(!oldLock){
+        const p = document.createElement("div");
+        p.className = "price lk";
+        p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`;
+        card.insertBefore(p, art.nextSibling);
+        const h = document.createElement("div");
+        h.className = "unlock-hint";
+        h.innerHTML = `Потрать <b>${need} G</b> за 24ч<br>(${Math.min(getSpend24h(),need)} / ${need} G)`;
+        p.after(h);
+      } else if(oldHint){
+        oldHint.innerHTML = `Потрать <b>${need} G</b> за 24ч<br>(${Math.min(getSpend24h(),need)} / ${need} G)`;
+      }
+    }
+  });
+}
+
+/* ===== КЛИК ПО КАРТОЧКЕ (покупка обычного кейса) ===== */
 document.addEventListener("click",(e)=>{
-  const btn = e.target.closest(".unlock-btn");
-  if(!btn) return;
-  const price = +btn.dataset.price;
-  const name = btn.dataset.name;
+  const openBtn = e.target.closest(".open-btn");
+  if(openBtn){
+    showToast(`Меню кейса "${openBtn.dataset.open}" — в разработке`);
+    return;
+  }
+  const card = e.target.closest(".cs[data-name]:not([data-unlock])");
+  if(!card) return;
+  const price = +card.dataset.price;
+  const nameEl = card.querySelector(".nm");
+  if(!nameEl) return;
+  const name = nameEl.textContent;
   const bal = getBalance();
   if(bal < price){showToast(`Недостаточно G. Нужно ${price} G`);return}
   setBalance(bal - price);
-  unlockCase(name);
-  btn.closest(".cs").classList.add("unlocked");
-  btn.textContent = "Открыто ✓";
-  showToast(`Кейс "${name}" разблокирован!`);
-  updateBalanceUI();
+  recordSpend(price);
+  showToast(`Кейс "${name}" открыт за ${price} G`);
+  updateAuthUI();
+  refreshUnlocks();
 });
-
-/* ===== БАЛАНС ===== */
-function getBalance(){return +localStorage.getItem("gg_balance")||0}
-function setBalance(v){localStorage.setItem("gg_balance",v)}
 
 /* ===== СТРАНИЦА ПОПОЛНЕНИЯ ===== */
 const depositPage = document.getElementById("depositPage");
@@ -432,3 +494,4 @@ function applyFilter(){
 }
 
 updateAuthUI();
+refreshUnlocks();
