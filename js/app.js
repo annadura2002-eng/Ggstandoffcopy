@@ -14,7 +14,6 @@ function caseHTML(c, locked){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
 
-  // прокачка инвентаря — замок или кнопка Открыть
   if(c.unlockAt){
     const done = getSpend24h() >= c.unlockAt;
     const price = done
@@ -29,7 +28,7 @@ function caseHTML(c, locked){
     ? `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`
     : `<div class="price">${c.p} <span class="c">G</span></div>`;
   const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
-  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}" data-img="${c.img}" data-limmax="${c.prog?c.prog.m:0}" data-limcur="${c.prog?c.prog.c:0}">
+  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
     <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
     ${price}<div class="rar">${rarHTML(c.r)}</div>
     <div class="nm">${c.n}</div>${prog}</div>`;
@@ -38,7 +37,7 @@ function caseHTML(c, locked){
 function caseInner(c){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
-  return `<div class="cs" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}" data-img="${c.img}" data-limmax="0" data-limcur="0"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div></div>`;
+  return `<div class="cs" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div></div>`;
 }
 
 const root = document.getElementById("root");
@@ -51,6 +50,7 @@ DATA.forEach((sec,i)=>{
     html += `<div class="extras">`;
     sec.extras.forEach(e=>{
       if(e.type==="banner") html += `<div class="banner">${e.text}</div>`;
+      if(e.type==="timer")  html += `<div class="timer-box">🕐 ${e.text}</div>`;
       if(e.type==="progress") html += `
         <div class="prog-card">
           <div class="prog-card-title">Кейсы Паорг Мобайл бесплатно</div>
@@ -78,7 +78,7 @@ DATA.forEach((sec,i)=>{
   root.appendChild(el);
 });
 
-/* ===== карусель оружейной ===== */
+/* ===== карусель ===== */
 const weapSec = document.createElement("div");
 weapSec.className = "sec";
 weapSec.id = "sec-weap";
@@ -106,7 +106,7 @@ let W,H,flakes=[];
 function resize(){W=cvs.width=innerWidth;H=cvs.height=innerHeight}
 resize();addEventListener("resize",resize);
 for(let i=0;i<80;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,s:Math.random()*.5+.2,w:Math.random()*.5-.25});
-(function snow(){
+function snow(){
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle="#fff";
   flakes.forEach(f=>{
@@ -117,7 +117,8 @@ for(let i=0;i<80;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.ra
     if(f.x>W)f.x=0;if(f.x<0)f.x=W;
   });
   requestAnimationFrame(snow);
-})();
+}
+snow();
 
 /* ===== меню категорий ===== */
 const sel = document.getElementById("catSel");
@@ -132,28 +133,24 @@ DATA.forEach((sec,i)=>{
   };
   catMenu.appendChild(d);
 });
-sel.onclick = (e)=>{e.stopPropagation();sel.classList.toggle("open");catMenu.classList.toggle("open")};
+sel.onclick = ()=>{sel.classList.toggle("open");catMenu.classList.toggle("open")};
 document.addEventListener("click",e=>{if(!sel.contains(e.target)){sel.classList.remove("open");catMenu.classList.remove("open")}});
 
 /* ===== счётчики футера ===== */
-document.querySelectorAll("[data-count]").forEach(el=>{
-  const target = +el.dataset.count;
-  const io2 = new IntersectionObserver(es=>es.forEach(en=>{
-    if(en.isIntersecting){
-      const dur=2000,start=performance.now();
-      const step=(t)=>{
-        const p=Math.min((t-start)/dur,1),ease=1-Math.pow(1-p,3);
-        el.textContent=Math.floor(target*ease).toLocaleString("ru");
-        if(p<1)requestAnimationFrame(step);else el.textContent=target.toLocaleString("ru");
-      };
-      requestAnimationFrame(step);
-      io2.unobserve(el);
-    }
-  }));
-  io2.observe(el);
-});
+const counters = document.querySelectorAll("[data-count]");
+const anim = (el)=>{
+  const target = +el.dataset.count, dur = 2000, start = performance.now();
+  const step = (t)=>{
+    const p = Math.min((t-start)/dur,1), ease = 1-Math.pow(1-p,3);
+    el.textContent = Math.floor(target*ease).toLocaleString("ru");
+    if(p<1) requestAnimationFrame(step); else el.textContent = target.toLocaleString("ru");
+  };
+  requestAnimationFrame(step);
+};
+const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){anim(e.target);io.unobserve(e.target)}}));
+counters.forEach(c=>io.observe(c));
 
-/* ===== живые счётчики кейсов ===== */
+/* ===== живые счётчики ===== */
 const progRefs = [];
 document.querySelectorAll(".prog").forEach(el=>{
   const cur = +el.querySelector(".cur").textContent.replace(/\s/g,"");
@@ -174,13 +171,114 @@ setInterval(()=>{
     ref.el.style.setProperty("--p", pct+"%");
     ref.fl.style.width = pct+"%";
     ref.tb.style.left   = pct+"%";
-    ref.el.querySelector(".cur").textContent = ref.cur.toLocaleString("ru");
+    ref.cur.textContent = ref.cur.toLocaleString("ru");
   }
 }, 2500);
+
+/* ===== АВТОРИЗАЦИЯ ===== */
+const authModal = document.getElementById("authModal");
+const logoutModal = document.getElementById("logoutModal");
+const modalClose = document.getElementById("modalClose");
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const loginError = document.getElementById("loginError");
+const regError = document.getElementById("regError");
+const topLoginBtn = document.getElementById("topLoginBtn");
+const bottomLoginBtn = document.getElementById("bottomLoginBtn");
+const logoutSub = document.getElementById("logoutSub");
+const logoutCancel = document.getElementById("logoutCancel");
+const logoutConfirm = document.getElementById("logoutConfirm");
+
+document.querySelectorAll(".modal-tab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".modal-tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    const which = tab.dataset.tab;
+    if(which==="login"){loginForm.style.display="flex";registerForm.style.display="none"}
+    else{registerForm.style.display="flex";loginForm.style.display="none"}
+    loginError.textContent="";regError.textContent="";
+  };
+});
+
+function openAuth(){authModal.classList.add("open")}
+function closeAuth(){authModal.classList.remove("open");loginError.textContent="";regError.textContent=""}
+
+function openLogout(){
+  const current = localStorage.getItem("gg_current");
+  logoutSub.textContent = `Ты выйдешь из аккаунта "${current}"`;
+  logoutModal.classList.add("open");
+}
+function closeLogout(){logoutModal.classList.remove("open")}
+
+function handleLoginClick(){
+  const current = localStorage.getItem("gg_current");
+  if(current) openLogout(); else openAuth();
+}
+topLoginBtn.onclick = handleLoginClick;
+bottomLoginBtn.onclick = handleLoginClick;
+
+modalClose.onclick = closeAuth;
+authModal.onclick = (e)=>{if(e.target===authModal)closeAuth()};
+logoutModal.onclick = (e)=>{if(e.target===logoutModal)closeLogout()};
+logoutCancel.onclick = closeLogout;
+
+logoutConfirm.onclick = ()=>{
+  localStorage.removeItem("gg_current");
+  updateAuthUI();
+  closeLogout();
+};
+
+registerForm.onsubmit = (e)=>{
+  e.preventDefault();
+  const inputs = registerForm.querySelectorAll("input");
+  const login = inputs[0].value.trim();
+  const pass = inputs[1].value;
+  const pass2 = inputs[2].value;
+  if(pass!==pass2){regError.textContent="Пароли не совпадают";return}
+  if(login.length<3){regError.textContent="Логин минимум 3 символа";return}
+  const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
+  if(users[login]){regError.textContent="Такой логин уже занят";return}
+  users[login] = pass;
+  localStorage.setItem("gg_users", JSON.stringify(users));
+  localStorage.setItem("gg_current", login);
+  updateAuthUI();
+  closeAuth();
+  registerForm.reset();
+};
+
+loginForm.onsubmit = (e)=>{
+  e.preventDefault();
+  const inputs = loginForm.querySelectorAll("input");
+  const login = inputs[0].value.trim();
+  const pass = inputs[1].value;
+  const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
+  if(!users[login] || users[login]!==pass){loginError.textContent="Неверный логин или пароль";return}
+  localStorage.setItem("gg_current", login);
+  updateAuthUI();
+  closeAuth();
+  loginForm.reset();
+};
 
 /* ===== БАЛАНС ===== */
 function getBalance(){return +localStorage.getItem("gg_balance")||0}
 function setBalance(v){localStorage.setItem("gg_balance",v)}
+
+function updateAuthUI(){
+  const current = localStorage.getItem("gg_current");
+  if(current){
+    topLoginBtn.textContent = current.toUpperCase();
+    topLoginBtn.onclick = openLogout;
+    bottomLoginBtn.className = "enter balance-btn";
+    bottomLoginBtn.innerHTML = `<span class="bb-plus">+</span><span class="bb-amt">${getBalance().toFixed(2)} G</span>`;
+    bottomLoginBtn.onclick = openDeposit;
+  } else {
+    topLoginBtn.textContent = "ВОЙТИ";
+    topLoginBtn.onclick = openAuth;
+    bottomLoginBtn.className = "enter";
+    bottomLoginBtn.textContent = "Войти";
+    bottomLoginBtn.onclick = openAuth;
+  }
+}
 
 /* ===== ТРАТЫ ЗА 24 ЧАСА ===== */
 const DAY = 24*60*60*1000;
@@ -206,14 +304,13 @@ function checkReset(){
     localStorage.setItem("gg_spend", JSON.stringify([]));
     setResetAt(0);
     refreshUnlocks();
+    updateProgressPanel();
   }
 }
 function nextThreshold(){
   const spend = getSpend24h();
   const locked = [...document.querySelectorAll(".cs[data-unlock]")]
-    .map(c=>+c.dataset.unlock)
-    .filter(v=>v > spend)
-    .sort((a,b)=>a-b);
+    .map(c=>+c.dataset.unlock).filter(v=>v > spend).sort((a,b)=>a-b);
   return locked[0] || null;
 }
 function updateProgressPanel(){
@@ -241,8 +338,7 @@ function refreshUnlocks(){
     card.classList.toggle("unlocked-case", done);
     const lock = card.querySelector(".price.lk");
     const oldBtn = card.querySelector(".open-btn");
-    const nm = card.querySelector(".nm");
-    const name = nm ? nm.textContent : "";
+    const name = card.querySelector(".nm") ? card.querySelector(".nm").textContent : "";
     if(done && lock){
       lock.remove();
       const b = document.createElement("button");
@@ -276,220 +372,6 @@ function tickTimer(){
 }
 setInterval(tickTimer, 1000);
 
-/* ===== АВТОРИЗАЦИЯ ===== */
-const authModal = document.getElementById("authModal");
-const logoutModal = document.getElementById("logoutModal");
-const modalClose = document.getElementById("modalClose");
-const loginForm = document.getElementById("loginForm");
-const registerForm = document.getElementById("registerForm");
-const loginError = document.getElementById("loginError");
-const regError = document.getElementById("regError");
-const topLoginBtn = document.getElementById("topLoginBtn");
-const bottomLoginBtn = document.getElementById("bottomLoginBtn");
-const logoutSub = document.getElementById("logoutSub");
-const logoutCancel = document.getElementById("logoutCancel");
-const logoutConfirm = document.getElementById("logoutConfirm");
-
-document.querySelectorAll(".modal-tab").forEach(tab=>{
-  tab.onclick = ()=>{
-    document.querySelectorAll(".modal-tab").forEach(t=>t.classList.remove("active"));
-    tab.classList.add("active");
-    const which = tab.dataset.tab;
-    if(which==="login"){loginForm.style.display="flex";registerForm.style.display="none"}
-    else{registerForm.style.display="flex";loginForm.style.display="none"}
-    loginError.textContent="";regError.textContent="";
-  };
-});
-function openAuth(){authModal.classList.add("open")}
-function closeAuth(){authModal.classList.remove("open");loginError.textContent="";regError.textContent=""}
-function openLogout(){
-  const current = localStorage.getItem("gg_current");
-  logoutSub.textContent = `Ты выйдешь из аккаунта "${current}"`;
-  logoutModal.classList.add("open");
-}
-function closeLogout(){logoutModal.classList.remove("open")}
-modalClose.onclick = closeAuth;
-authModal.onclick = (e)=>{if(e.target===authModal)closeAuth()};
-logoutModal.onclick = (e)=>{if(e.target===logoutModal)closeLogout()};
-logoutCancel.onclick = closeLogout;
-logoutConfirm.onclick = ()=>{localStorage.removeItem("gg_current");updateAuthUI();closeLogout()};
-
-registerForm.onsubmit = (e)=>{
-  e.preventDefault();
-  const inputs = registerForm.querySelectorAll("input");
-  const login = inputs[0].value.trim();
-  const pass = inputs[1].value;
-  const pass2 = inputs[2].value;
-  if(pass!==pass2){regError.textContent="Пароли не совпадают";return}
-  if(login.length<3){regError.textContent="Логин минимум 3 символа";return}
-  const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
-  if(users[login]){regError.textContent="Такой логин уже занят";return}
-  users[login] = pass;
-  localStorage.setItem("gg_users", JSON.stringify(users));
-  localStorage.setItem("gg_current", login);
-  updateAuthUI();
-  closeAuth();
-  registerForm.reset();
-};
-loginForm.onsubmit = (e)=>{
-  e.preventDefault();
-  const inputs = loginForm.querySelectorAll("input");
-  const login = inputs[0].value.trim();
-  const pass = inputs[1].value;
-  const users = JSON.parse(localStorage.getItem("gg_users")||"{}");
-  if(!users[login] || users[login]!==pass){loginError.textContent="Неверный логин или пароль";return}
-  localStorage.setItem("gg_current", login);
-  updateAuthUI();
-  closeAuth();
-  loginForm.reset();
-};
-
-function updateAuthUI(){
-  const current = localStorage.getItem("gg_current");
-  if(current){
-    topLoginBtn.textContent = current.toUpperCase();
-    topLoginBtn.onclick = openLogout;
-    bottomLoginBtn.className = "enter balance-btn";
-    bottomLoginBtn.innerHTML = `<span class="bb-plus">+</span><span class="bb-amt">${getBalance().toFixed(2)} G</span>`;
-    bottomLoginBtn.onclick = openDeposit;
-  } else {
-    topLoginBtn.textContent = "ВОЙТИ";
-    topLoginBtn.onclick = openAuth;
-    bottomLoginBtn.className = "enter";
-    bottomLoginBtn.textContent = "Войти";
-    bottomLoginBtn.onclick = openAuth;
-  }
-}
-
-/* ===== СТРАНИЦА ПОПОЛНЕНИЯ ===== */
-const depositPage = document.getElementById("depositPage");
-const depositBack = document.getElementById("depositBack");
-const methodsGrid = document.getElementById("methodsGrid");
-const payForm = document.getElementById("payForm");
-const depositContent = document.getElementById("depositContent");
-const pfSelName = document.getElementById("pfSelName");
-const pfSelLogo = document.getElementById("pfSelLogo");
-const pfBack = document.getElementById("pfBack");
-const pfAmount = document.getElementById("pfAmount");
-const pfTotal = document.getElementById("pfTotal");
-const pfBonus = document.getElementById("pfBonus");
-const pfSubmit = document.getElementById("pfSubmit");
-const pfAgree = document.getElementById("pfAgree");
-const pcbAdd = document.getElementById("pcbAdd");
-const pcbGet = document.getElementById("pcbGet");
-const pcbFill = document.getElementById("pcbFill");
-const depositBalance = document.getElementById("depositBalance");
-
-function openDeposit(){
-  depositPage.classList.add("open");
-  payForm.style.display = "none";
-  depositContent.style.display = "block";
-  depositBalance.textContent = getBalance().toFixed(2) + " G";
-  renderMethods("all");
-}
-depositBack.onclick = ()=> depositPage.classList.remove("open");
-document.querySelectorAll(".mtab").forEach(tab=>{
-  tab.onclick = ()=>{
-    document.querySelectorAll(".mtab").forEach(t=>t.classList.remove("active"));
-    tab.classList.add("active");
-    renderMethods(tab.dataset.cat);
-  };
-});
-function renderMethods(cat){
-  const filtered = cat==="all" ? PAY_METHODS : PAY_METHODS.filter(m=>m.cat===cat);
-  methodsGrid.innerHTML = filtered.map(m=>`
-    <div class="method-card" data-id="${m.id}">
-      ${m.badge?`<div class="mc-badge">${m.badge}</div>`:""}
-      <div class="mc-icon" style="color:${m.color}">${m.icon}</div>
-      ${m.sub?`<div class="mc-sub">${m.sub}</div>`:""}
-    </div>`).join("");
-  methodsGrid.querySelectorAll(".method-card").forEach(card=>{
-    card.onclick = ()=> openPayForm(card.dataset.id);
-  });
-}
-function openPayForm(id){
-  const m = PAY_METHODS.find(x=>x.id===id);
-  if(!m) return;
-  pfSelName.textContent = m.name.toUpperCase();
-  pfSelLogo.textContent = m.icon;
-  pfSelLogo.style.color = m.color;
-  depositContent.style.display = "none";
-  payForm.style.display = "block";
-  pfAmount.value = 100;
-  updatePayTotal();
-}
-pfBack.onclick = ()=>{payForm.style.display="none";depositContent.style.display="block"};
-document.querySelectorAll(".pf-q").forEach(q=>{
-  q.onclick = ()=>{pfAmount.value = q.dataset.v;updatePayTotal()};
-});
-pfAmount.addEventListener("input", updatePayTotal);
-function updatePayTotal(){
-  const v = +pfAmount.value || 0;
-  const bonus = v >= 100 ? 20 : 0;
-  pfTotal.textContent = (v+bonus) + " G";
-  pfBonus.style.display = v >= 100 ? "flex" : "none";
-  pcbAdd.textContent = Math.max(0, 200 - v) + " G";
-  pcbGet.textContent = "+" + (v >= 200 ? 30 : 20) + " 🍪";
-  pcbFill.style.width = Math.min(100,(v/200)*100) + "%";
-}
-pfSubmit.onclick = ()=>{
-  if(!pfAgree.checked){showToast("Прими условия соглашения");return}
-  const v = +pfAmount.value || 0;
-  if(v < 100){showToast("Минимум 100 G");return}
-  const total = v + (v >= 100 ? 20 : 0);
-  setBalance(getBalance() + total);
-  updateAuthUI();
-  depositBalance.textContent = getBalance().toFixed(2) + " G";
-  showToast(`Ваш баланс пополнен на ${total} G`);
-  payForm.style.display = "none";
-  depositContent.style.display = "block";
-  pfAgree.checked = false;
-};
-
-function showToast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  clearTimeout(t._tm);
-  t._tm = setTimeout(()=>t.classList.remove("show"), 2500);
-}
-
-/* ===== ПАНЕЛЬ ФИЛЬТРА ===== */
-const filterBtn = document.getElementById("filterBtn");
-const filterOverlay = document.getElementById("filterOverlay");
-const fClose = document.getElementById("fClose");
-const fClear = document.getElementById("fClear");
-const fName = document.getElementById("fName");
-const fMin = document.getElementById("fMin");
-const fMax = document.getElementById("fMax");
-const adrenCells = document.querySelectorAll(".f-adren-cell");
-
-filterBtn.onclick = ()=> filterOverlay.classList.add("open");
-fClose.onclick = ()=> filterOverlay.classList.remove("open");
-filterOverlay.onclick = (e)=>{ if(e.target===filterOverlay) filterOverlay.classList.remove("open"); };
-adrenCells.forEach(cell=>{ cell.onclick = ()=>{ cell.classList.toggle("sel"); applyFilter(); }; });
-fClear.onclick = ()=>{
-  fName.value=""; fMin.value=0; fMax.value=29999;
-  adrenCells.forEach(c=>c.classList.remove("sel"));
-  applyFilter();
-};
-[fName,fMin,fMax].forEach(el=> el.addEventListener("input", applyFilter));
-function applyFilter(){
-  const q = fName.value.trim().toLowerCase();
-  const lo = +fMin.value || 0;
-  const hi = +fMax.value || Infinity;
-  const levels = [...adrenCells].filter(c=>c.classList.contains("sel")).map(c=>c.dataset.lvl);
-  document.querySelectorAll(".cs[data-name]").forEach(card=>{
-    const name = card.dataset.name;
-    const price = +card.dataset.price;
-    const rar = card.dataset.rar ? card.dataset.rar.split(",") : [];
-    const okName = !q || name.includes(q);
-    const okPrice = price>=lo && price<=hi;
-    const okLvl = levels.length===0 || levels.some(l=>rar.includes(l));
-    card.style.display = (okName && okPrice && okLvl) ? "" : "none";
-  });
-}
-
 /* ===== СТРАНИЦА ОТКРЫТИЯ КЕЙСА ===== */
 const casePage = document.getElementById("casePage");
 const cpBack = document.getElementById("cpBack");
@@ -517,7 +399,6 @@ const cpContract = document.getElementById("cpContract");
 const cpResultWrap = document.getElementById("cpResultWrap");
 const cpNobalPrice = document.getElementById("cpNobalPrice");
 const cpNobalNeed = document.getElementById("cpNobalNeed");
-const cpTopupBtn = document.getElementById("cpTopupBtn");
 const cpAuthBtn = document.getElementById("cpAuthBtn");
 const cpContentsGrid = document.getElementById("cpContentsGrid");
 
@@ -525,38 +406,32 @@ let currentCase = null;
 let currentMult = 1;
 let isFast = false;
 let currentWin = null;
-let spinning = false;
 
-// клик по карточке кейса → открыть страницу кейса
+// Клик по карточке кейса
 document.addEventListener("click",(e)=>{
-  const openBtn = e.target.closest(".open-btn");
-  if(openBtn){
-    showToast(`Меню кейса "${openBtn.dataset.open}" — в разработке`);
-    return;
-  }
-  const card = e.target.closest(".cs[data-img]");
+  const card = e.target.closest(".cs[data-name]:not([data-unlock])");
   if(!card) return;
-  openCasePage({
-    name: card.querySelector(".nm").textContent,
-    imgKey: card.dataset.img,
-    imgSrc: card.querySelector("img.real") ? card.querySelector("img.real").src : "",
-    price: +card.dataset.price,
-    limMax: +card.dataset.limmax || 0,
-    limCur: +card.dataset.limcur || 0,
-  });
+  if(e.target.closest(".open-btn")) return;
+  const name = card.querySelector(".nm").textContent;
+  const imgEl = card.querySelector("img.real");
+  const img = imgEl ? imgEl.src : "";
+  const price = +card.dataset.price;
+  const progEl = card.querySelector(".prog");
+  const limMax = progEl ? +progEl.querySelector(".max").textContent.replace(/\s/g,"") : 0;
+  const limCur = progEl ? +progEl.querySelector(".cur").textContent.replace(/\s/g,"") : 0;
+  openCasePage({name,img,price,limMax,limCur});
 });
 
 function openCasePage(c){
   currentCase = c;
   currentMult = 1;
-  spinning = false;
   cpTitle.textContent = c.name;
-  cpCaseImg.innerHTML = c.imgSrc ? `<img src="${c.imgSrc}" alt="">` : `<div style="font-size:80px">📦</div>`;
+  cpOpenPrice.textContent = c.price;
+  cpCaseImg.innerHTML = c.img ? `<img src="${c.img}" alt="">` : `<div style="font-size:80px">📦</div>`;
   if(c.limMax > 0){
     cpLimit.style.display = "block";
-    cpLimCur.textContent = c.limCur.toLocaleString("ru");
-    cpLimMax.textContent = c.limMax.toLocaleString("ru");
-    cpLimit.style.setProperty("--lp",(c.limCur/c.limMax*100)+"%");
+    cpLimCur.textContent = c.limCur;
+    cpLimMax.textContent = c.limMax;
     cpLimFill.style.width = (c.limCur/c.limMax*100)+"%";
   } else {
     cpLimit.style.display = "none";
@@ -565,37 +440,57 @@ function openCasePage(c){
   showState("idle");
   updateMultUI();
   casePage.classList.add("open");
-  casePage.scrollTop = 0;
   document.body.style.overflow = "hidden";
+  casePage.scrollTop = 0;
 }
 
-cpBack.onclick = ()=>{casePage.classList.remove("open");document.body.style.overflow=""};
+cpBack.onclick = ()=>{
+  casePage.classList.remove("open");
+  document.body.style.overflow = "";
+};
 cpFav.onclick = ()=> cpFav.classList.toggle("active");
 
 function showState(s){
   [cpStateIdle,cpStateSpin,cpStateResult,cpStateNobal,cpStateNoauth].forEach(el=>el.style.display="none");
-  ({idle:cpStateIdle,spin:cpStateSpin,result:cpStateResult,nobal:cpStateNobal,noauth:cpStateNoauth})[s].style.display="flex";
+  if(s==="idle") cpStateIdle.style.display="flex";
+  if(s==="spin") cpStateSpin.style.display="flex";
+  if(s==="result") cpStateResult.style.display="flex";
+  if(s==="nobal") cpStateNobal.style.display="flex";
+  if(s==="noauth") cpStateNoauth.style.display="flex";
 }
 
 document.querySelectorAll(".cp-mult").forEach(b=>{
-  b.onclick = ()=>{currentMult = +b.dataset.m;updateMultUI()};
+  b.onclick = ()=>{
+    currentMult = +b.dataset.m;
+    updateMultUI();
+  };
 });
 function updateMultUI(){
-  document.querySelectorAll(".cp-mult").forEach(b=>b.classList.toggle("active", +b.dataset.m === currentMult));
-  cpOpenPrice.textContent = (currentCase.price * currentMult).toLocaleString("ru");
+  document.querySelectorAll(".cp-mult").forEach(b=>{
+    b.classList.toggle("active", +b.dataset.m === currentMult);
+  });
+  cpOpenPrice.textContent = currentCase.price * currentMult;
 }
-cpFast.onclick = ()=>{isFast = !isFast; cpFast.classList.toggle("on", isFast)};
+
+cpFast.onclick = ()=>{
+  isFast = !isFast;
+  cpFast.classList.toggle("on", isFast);
+};
+
 cpOpenBtn.onclick = doOpen;
-cpAuthBtn.onclick = ()=>{casePage.classList.remove("open");document.body.style.overflow="";openAuth()};
-cpTopupBtn.onclick = ()=>{casePage.classList.remove("open");document.body.style.overflow="";openDeposit()};
+cpAuthBtn.onclick = ()=>{
+  casePage.classList.remove("open");
+  document.body.style.overflow = "";
+  openAuth();
+};
 
 function doOpen(){
-  if(spinning) return;
-  if(!localStorage.getItem("gg_current")){ showState("noauth"); return; }
+  const user = localStorage.getItem("gg_current");
+  if(!user){ showState("noauth"); return; }
   const total = currentCase.price * currentMult;
   const bal = getBalance();
   if(bal < total){
-    cpNobalPrice.textContent = total.toLocaleString("ru");
+    cpNobalPrice.textContent = total;
     cpNobalNeed.textContent = (total - bal).toFixed(2);
     showState("nobal");
     return;
@@ -604,48 +499,50 @@ function doOpen(){
   recordSpend(total);
   updateAuthUI();
   refreshUnlocks();
+  updateCaseLimit();
 
-  const items = getCaseItems(currentCase.imgKey);
-  currentWin = [];
-  for(let i=0;i<currentMult;i++) currentWin.push(pickItem(items));
+  const items = CASE_CONTENT[currentCase.img] || CASE_CONTENT["judy-hopps"];
+  const wins = [];
+  for(let i=0;i<currentMult;i++) wins.push(pickItem(items));
 
-  if(isFast){ showResult(); }
-  else { runSpin(items); }
+  if(isFast){
+    showMultiResult(wins);
+  } else {
+    runMultiSpin(items, wins, 0);
+  }
 }
 
-function pickItem(items){
-  const total = items.reduce((s,i)=>s+i.ch,0);
-  let r = Math.random()*total;
-  for(const it of items){ r -= it.ch; if(r<=0) return it; }
-  return items[items.length-1];
-}
-
-function getIcon(it){
-  const map = {Cover:"🎧",AWM:"🔫",Backpack:"🎒",Helmet:"⛑",Set:"👤",Pan:"🍳",Parachute:"🪂",Mask:"🎭","T-shirt":"👕",Cap:"🧢",Shoes:"👟",Item:"📦"};
-  return map[it.n] || "📦";
-}
-
-function runSpin(items){
-  spinning = true;
+function runMultiSpin(items, wins, idx){
+  if(idx >= wins.length){
+    setTimeout(()=> showMultiResult(wins), 500);
+    return;
+  }
+  currentWin = wins[idx];
   showState("spin");
   cpCarousel.innerHTML = "";
   cpDots.innerHTML = "";
-  const WIN_POS = 30, TOTAL = 40;
+
+  const WIN_POS = 30;
+  const TOTAL = 40;
+  const strip = [];
   for(let i=0;i<TOTAL;i++){
-    const it = (i===WIN_POS) ? currentWin[0] : items[Math.floor(Math.random()*items.length)];
+    strip.push(i===WIN_POS ? currentWin : items[Math.floor(Math.random()*items.length)]);
+  }
+  strip.forEach((it,i)=>{
     const el = document.createElement("div");
     el.className = "cp-carousel-item" + (i===WIN_POS ? " win" : "");
-    el.innerHTML = `<div class="cci-img">${getIcon(it)}</div><div class="cci-name">${it.n}</div><div class="cci-sub">${it.s}</div>`;
+    el.innerHTML = `<div class="cci-img">${it.em||"📦"}</div><div class="cci-name">${it.n}</div><div class="cci-sub">${it.s}</div>`;
     cpCarousel.appendChild(el);
-  }
-  for(let i=0;i<3;i++){
+  });
+  for(let i=0;i<5;i++){
     const d = document.createElement("i");
-    if(i===1) d.classList.add("active");
+    if(i===2) d.classList.add("active");
     cpDots.appendChild(d);
   }
+
   requestAnimationFrame(()=>{
     const itemW = 150;
-    const offset = WIN_POS * itemW - 95;
+    const offset = WIN_POS * itemW - 170 + 70;
     cpCarousel.style.transition = "none";
     cpCarousel.style.transform = "translateX(0)";
     requestAnimationFrame(()=>{
@@ -653,50 +550,243 @@ function runSpin(items){
       cpCarousel.style.transform = `translateX(-${offset}px)`;
     });
   });
-  setTimeout(()=>{ spinning = false; showResult(); }, 4300);
+
+  setTimeout(()=> runMultiSpin(items, wins, idx+1), 4500);
 }
 
-function showResult(){
-  showState("result");
-  const win = currentWin[0];
-  const items = getCaseItems(currentCase.imgKey);
-  const left = items[Math.floor(Math.random()*items.length)];
-  const right = items[Math.floor(Math.random()*items.length)];
-  const totalVal = currentWin.reduce((s,w)=>s+w.val,0);
-  cpSellPrice.textContent = totalVal.toFixed(2);
-  cpResultWrap.innerHTML = `
-    <div class="cp-result-card"><div class="cci-img">${getIcon(left)}</div><div class="cci-name">${left.n}</div><div class="cci-sub">${left.s}</div></div>
-    <div class="cp-result-card center"><div class="cci-img">${getIcon(win)}</div><div class="cci-name">${win.n}</div><div class="cci-sub">${win.s}</div></div>
-    <div class="cp-result-card"><div class="cci-img">${getIcon(right)}</div><div class="cci-name">${right.n}</div><div class="cci-sub">${right.s}</div></div>`;
-  // лимит +1
-  if(currentCase.limMax > 0){
-    currentCase.limCur++;
-    cpLimCur.textContent = currentCase.limCur.toLocaleString("ru");
-    cpLimit.style.setProperty("--lp",(currentCase.limCur/currentCase.limMax*100)+"%");
-    cpLimFill.style.width = (currentCase.limCur/currentCase.limMax*100)+"%";
+function pickItem(items){
+  const total = items.reduce((s,i)=>s+i.ch,0);
+  let r = Math.random()*total;
+  for(const it of items){
+    r -= it.ch;
+    if(r<=0) return it;
   }
+  return items[items.length-1];
 }
 
-cpAgain.onclick = ()=>{ showState("idle"); updateMultUI(); };
+function showMultiResult(wins){
+  showState("result");
+  currentWin = wins[0];
+  const totalVal = wins.reduce((s,w)=>s+w.val, 0);
+  cpSellPrice.textContent = totalVal.toFixed(2);
+
+  let html = '<div class="cp-results-row">';
+  wins.forEach((w,i)=>{
+    const rarClass = w.r ? "rar-"+w.r : "rar-";
+    html += `<div class="cp-result-card ${i===0?'center':''} ${rarClass}">
+      <div class="cci-img">${w.em||"📦"}</div>
+      <div class="cci-name">${w.n}</div>
+      <div class="cci-sub">${w.s}</div>
+      <div class="cci-val">${w.val.toFixed(2)} G</div>
+    </div>`;
+  });
+  html += '</div>';
+  cpResultWrap.innerHTML = html;
+}
+
+function updateCaseLimit(){
+  const cards = document.querySelectorAll(".cs[data-name]");
+  cards.forEach(card=>{
+    const nameEl = card.querySelector(".nm");
+    if(nameEl && nameEl.textContent === currentCase.name){
+      const prog = card.querySelector(".prog");
+      if(prog){
+        const curEl = prog.querySelector(".cur");
+        const maxEl = prog.querySelector(".max");
+        let cur = +curEl.textContent.replace(/\s/g,"");
+        const max = +maxEl.textContent.replace(/\s/g,"");
+        cur = Math.min(cur + currentMult, max);
+        curEl.textContent = cur.toLocaleString("ru");
+        const pct = (cur/max)*100;
+        prog.style.setProperty("--p", pct+"%");
+        prog.querySelector(".fl").style.width = pct+"%";
+        prog.querySelector(".tb").style.left = pct+"%";
+      }
+      if(currentCase.limMax > 0){
+        const newCur = Math.min((+cpLimCur.textContent || 0) + currentMult, currentCase.limMax);
+        cpLimCur.textContent = newCur;
+        cpLimFill.style.width = (newCur/currentCase.limMax*100)+"%";
+      }
+    }
+  });
+}
+
+cpAgain.onclick = ()=> showState("idle");
+
 cpSell.onclick = ()=>{
-  const totalVal = currentWin.reduce((s,w)=>s+w.val,0);
+  const totalVal = currentCase._lastWins
+    ? currentCase._lastWins.reduce((s,w)=>s+w.val, 0)
+    : currentWin.val;
   setBalance(getBalance() + totalVal);
   updateAuthUI();
   showToast(`Продано за ${totalVal.toFixed(2)} G`);
   showState("idle");
 };
-cpContract.onclick = ()=>{ showToast("Добавлено в контракт"); showState("idle"); };
+
+cpContract.onclick = ()=>{
+  showToast("Добавлено в контракт");
+  showState("idle");
+};
 
 function renderContents(){
-  const items = getCaseItems(currentCase.imgKey);
-  const glowMap = {"":"#2a2a32",g:"#1a3a2a",y:"#3a3a1a",o:"#3a2a1a",r:"#3a1a1a"};
-  cpContentsGrid.innerHTML = items.map(it=>`
-    <div class="cp-content-card" style="--card-glow:${glowMap[it.r]||'#2a2a32'}">
+  const items = CASE_CONTENT[currentCase.img] || CASE_CONTENT["judy-hopps"];
+  cpContentsGrid.innerHTML = items.map(it=>{
+    const rarClass = it.r ? "rar-"+it.r : "rar-";
+    return `<div class="cp-content-card ${rarClass}">
       <div class="ccc-chance">ШАНС<b>${it.ch}%</b></div>
-      <div class="ccc-img">${getIcon(it)}</div>
+      <div class="ccc-img">${it.em||"📦"}</div>
       <div class="ccc-name">${it.n}</div>
       <div class="ccc-sub">${it.s}</div>
-    </div>`).join("");
+      <div class="ccc-val">${it.val.toFixed(2)} G</div>
+    </div>`;
+  }).join("");
+}
+
+/* ===== ПОПОЛНЕНИЕ ===== */
+const depositPage = document.getElementById("depositPage");
+const depositBack = document.getElementById("depositBack");
+const methodsGrid = document.getElementById("methodsGrid");
+const payForm = document.getElementById("payForm");
+const depositContent = document.getElementById("depositContent");
+const pfSelName = document.getElementById("pfSelName");
+const pfSelLogo = document.getElementById("pfSelLogo");
+const pfBack = document.getElementById("pfBack");
+const pfAmount = document.getElementById("pfAmount");
+const pfTotal = document.getElementById("pfTotal");
+const pfBonus = document.getElementById("pfBonus");
+const pfSubmit = document.getElementById("pfSubmit");
+const pfAgree = document.getElementById("pfAgree");
+const pcbAdd = document.getElementById("pcbAdd");
+const pcbGet = document.getElementById("pcbGet");
+const pcbFill = document.getElementById("pcbFill");
+const depositBalance = document.getElementById("depositBalance");
+
+function openDeposit(){
+  depositPage.classList.add("open");
+  payForm.style.display = "none";
+  depositContent.style.display = "block";
+  depositBalance.textContent = getBalance().toFixed(2) + " G";
+  renderMethods("all");
+}
+depositBack.onclick = ()=> depositPage.classList.remove("open");
+
+document.querySelectorAll(".mtab").forEach(tab=>{
+  tab.onclick = ()=>{
+    document.querySelectorAll(".mtab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    renderMethods(tab.dataset.cat);
+  };
+});
+
+function renderMethods(cat){
+  const filtered = cat==="all" ? PAY_METHODS : PAY_METHODS.filter(m=>m.cat===cat);
+  methodsGrid.innerHTML = filtered.map(m=>`
+    <div class="method-card" data-id="${m.id}">
+      ${m.badge?`<div class="mc-badge">${m.badge}</div>`:""}
+      <div class="mc-icon" style="color:${m.color}">${m.icon}</div>
+      ${m.sub?`<div class="mc-sub">${m.sub}</div>`:""}
+    </div>
+  `).join("");
+  methodsGrid.querySelectorAll(".method-card").forEach(card=>{
+    card.onclick = ()=> openPayForm(card.dataset.id);
+  });
+}
+
+function openPayForm(id){
+  const m = PAY_METHODS.find(x=>x.id===id);
+  if(!m) return;
+  pfSelName.textContent = m.name.toUpperCase();
+  pfSelLogo.textContent = m.icon;
+  pfSelLogo.style.color = m.color;
+  depositContent.style.display = "none";
+  payForm.style.display = "block";
+  pfAmount.value = 100;
+  updatePayTotal();
+}
+pfBack.onclick = ()=>{
+  payForm.style.display = "none";
+  depositContent.style.display = "block";
+};
+
+document.querySelectorAll(".pf-q").forEach(q=>{
+  q.onclick = ()=>{
+    pfAmount.value = q.dataset.v;
+    updatePayTotal();
+  };
+});
+pfAmount.addEventListener("input", updatePayTotal);
+
+function updatePayTotal(){
+  const v = +pfAmount.value || 0;
+  const bonus = v >= 100 ? 20 : 0;
+  const total = v + bonus;
+  pfTotal.textContent = total + " G";
+  pfBonus.style.display = v >= 100 ? "flex" : "none";
+  const need = Math.max(0, 200 - v);
+  pcbAdd.textContent = need + " G";
+  pcbGet.textContent = "+" + (v >= 200 ? 30 : 20) + " 🍪";
+  const pct = Math.min(100, (v/200)*100);
+  pcbFill.style.width = pct + "%";
+}
+
+pfSubmit.onclick = ()=>{
+  if(!pfAgree.checked){showToast("Прими условия соглашения");return}
+  const v = +pfAmount.value || 0;
+  if(v < 100){showToast("Минимум 100 G");return}
+  const bonus = v >= 100 ? 20 : 0;
+  const total = v + bonus;
+  setBalance(getBalance() + total);
+  updateAuthUI();
+  depositBalance.textContent = getBalance().toFixed(2) + " G";
+  showToast(`Ваш баланс пополнен на ${total} G`);
+  payForm.style.display = "none";
+  depositContent.style.display = "block";
+  pfAgree.checked = false;
+};
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2500);
+}
+
+/* ===== ФИЛЬТР ===== */
+const filterBtn = document.getElementById("filterBtn");
+const filterOverlay = document.getElementById("filterOverlay");
+const fClose = document.getElementById("fClose");
+const fClear = document.getElementById("fClear");
+const fName = document.getElementById("fName");
+const fMin = document.getElementById("fMin");
+const fMax = document.getElementById("fMax");
+const adrenCells = document.querySelectorAll(".f-adren-cell");
+
+filterBtn.onclick = ()=> filterOverlay.classList.add("open");
+fClose.onclick = ()=> filterOverlay.classList.remove("open");
+filterOverlay.onclick = (e)=>{ if(e.target===filterOverlay) filterOverlay.classList.remove("open"); };
+adrenCells.forEach(cell=>{ cell.onclick = ()=> cell.classList.toggle("sel"); });
+fClear.onclick = ()=>{
+  fName.value=""; fMin.value=0; fMax.value=29999;
+  adrenCells.forEach(c=>c.classList.remove("sel"));
+  applyFilter();
+};
+[fName,fMin,fMax].forEach(el=> el.addEventListener("input", applyFilter));
+adrenCells.forEach(el=> el.addEventListener("click", applyFilter));
+
+function applyFilter(){
+  const q = fName.value.trim().toLowerCase();
+  const lo = +fMin.value || 0;
+  const hi = +fMax.value || Infinity;
+  const levels = [...adrenCells].filter(c=>c.classList.contains("sel")).map(c=>c.dataset.lvl);
+  document.querySelectorAll(".cs[data-name]").forEach(card=>{
+    const name = card.dataset.name;
+    const price = +card.dataset.price;
+    const rar = card.dataset.rar ? card.dataset.rar.split(",") : [];
+    const okName = !q || name.includes(q);
+    const okPrice = price>=lo && price<=hi;
+    const okLvl = levels.length===0 || levels.some(l=>rar.includes(l));
+    card.style.display = (okName && okPrice && okLvl) ? "" : "none";
+  });
 }
 
 updateAuthUI();
