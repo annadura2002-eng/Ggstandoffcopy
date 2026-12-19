@@ -1,29 +1,32 @@
 /* ===== helpers ===== */
-function slug(s){
+function firstWord(s){
   return s.toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-    .replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+    .replace(/[^a-z0-9а-яё]+/g,"-")
+    .replace(/^-|-$/g,"")
+    .split("-")[0];
 }
 function itemSrc(it){
-  const folder = currentCase ? currentCase.img : "box";
-  const file = it.img ? slug(it.img) : slug(it.s);
+  const folder = currentCase ? currentCase.img + "1" : "box";
+  const file = it.img ? firstWord(it.img) : firstWord(it.s);
   return `assets/${folder}/${file}.png`;
 }
 function itemArt(it, cls){
-  const emoji = it.em || "📦";
   return `<div class="${cls||"ccc-img"}">
     <img class="ccc-real" src="${itemSrc(it)}" alt="" loading="lazy"
       onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-    <div class="ccc-emoji" style="display:none">${emoji}</div>
+    <div class="ccc-emoji" style="display:none">${it.em||"📦"}</div>
   </div>`;
 }
 
 /* ===== рендер ===== */
+let currentCase = null;
+
 function rarHTML(r){ return (r||["","","",""]).map(x=>`<i class="${x}"></i>`).join(""); }
 
 function artHTML(c){
   const img = c.img
-    ? `<img class="real" src="assets/${c.img}.png" alt="" loading="lazy" onerror="this.style.display='none';this.parentNode.querySelector('.bx').style.display='block'">`
+    ? `<img class="real" src="assets/${c.img}1/${c.img}.png" alt="" loading="lazy" onerror="this.style.display='none';this.parentNode.querySelector('.bx').style.display='block'">`
     : "";
   const fb = `<div class="bx" style="${c.img?'display:none':''}">📦</div>`;
   return `<div class="gl"></div>${img}${fb}<div class="wm">GGSTAND</div>`;
@@ -60,7 +63,9 @@ DATA.forEach((sec,i) => {
   if(sec.extras){
     html += `<div class="extras">`;
     sec.extras.forEach(e => {
-      if(e.type==="progress") html += `<div class="prog-card"><div class="prog-card-title">Кейсы Паорг Мобайл бесплатно</div><div class="prog-card-row"><span class="pcr-label">До следующего кейса</span><span class="pcr-value"><span id="pcSpent">0</span> G из <span id="pcNeed">100</span> G</span></div><div class="pcr-bar"><div class="pcr-fill" id="pcFill" style="width:0%"></div></div></div>`;
+      if(e.type==="banner") html += `<div class="banner">${e.text}</div>`;
+      if(e.type==="timer") html += `<div class="timer-box">🕐 ${e.text}</div>`;
+      if(e.type==="progress") html += `<div class="prog-card"><div class="prog-card-title">Кейсы PUBG Mobile бесплатно</div><div class="prog-card-row"><span class="pcr-label">До следующего кейса</span><span class="pcr-value"><span id="pcSpent">0</span> G из <span id="pcNeed">100</span> G</span></div><div class="pcr-bar"><div class="pcr-fill" id="pcFill" style="width:0%"></div></div></div>`;
       if(e.type==="timer24") html += `<div class="timer-box">🕐 <span id="resetTimer">24:00:00</span></div>`;
     });
     html += `</div>`;
@@ -388,7 +393,6 @@ const cpNobalNeed = document.getElementById("cpNobalNeed");
 const cpAuthBtn = document.getElementById("cpAuthBtn");
 const cpContentsGrid = document.getElementById("cpContentsGrid");
 
-let currentCase = null;
 let currentMult = 1;
 let isFast = false;
 let currentWin = null;
@@ -410,7 +414,7 @@ document.addEventListener("click", (e) => {
 function openCasePage(c){
   currentCase = c; currentMult = 1;
   cpTitle.textContent = c.name; cpOpenPrice.textContent = c.price;
-  cpCaseImg.innerHTML = c.img ? `<img src="assets/${c.img}.png" alt="">` : `<div style="font-size:80px">📦</div>`;
+  cpCaseImg.innerHTML = c.img ? `<img src="assets/${c.img}1/${c.img}.png" alt="">` : `<div style="font-size:80px">📦</div>`;
   if(c.limMax > 0){
     cpLimit.style.display = "block"; cpLimCur.textContent = c.limCur; cpLimMax.textContent = c.limMax;
     cpLimFill.style.width = (c.limCur/c.limMax*100) + "%";
