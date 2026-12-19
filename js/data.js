@@ -24,7 +24,7 @@ const DATA = [
    {n:"Diamond",lk:true,unlockAt:30000,h:"#2a4a5a",img:"diamond"},
  ]},
  {title:"Лимитированная серия", icon:"⏳", items:[
-   {n:"Джуди Хопс",p:239,badge:"new",r:["","y","",""],prog:{c:2950,m:5000},h:"#3a4a5a",img:"judy-hopps"},
+   {n:"Джуди Хопс",p:239,badge:"new",r:["","y","",""],prog:{c:3351,m:5000},h:"#3a4a5a",img:"judy-hopps"},
  ]},
  {title:"Коллаборации", icon:"🤝", items:[
    {n:"Bugatti",p:999,badge:"top",r:["","","o",""],prog:{c:10640,m:100000},h:"#4a3a6a",img:"bugatti"},
@@ -113,7 +113,7 @@ const WEAPONS = [
 const PAY_METHODS = [
   {id:"sbp",name:"СБП",cat:"cards",icon:"СБП",sub:"Система быстрых платежей",color:"#5b8def"},
   {id:"sbp2",name:"СБП",cat:"cards",icon:"СБП",sub:"Giftcard",color:"#5b8def",badge:"GIFTCARD"},
-  {id:"visa",name:"VISA / МИР",cat:"cards",icon:"VISA",sub:"Giftcard",color:"#8b9dc3",badge:"GIFTCARD"},
+  {id:"visa",name:"VISA / МИР",cat:"cards",icon:"VISA",sub:"Giftcard",color:"#1a1f71",badge:"GIFTCARD"},
   {id:"yoomoney",name:"ЮMoney",cat:"wallets",icon:"Ю",sub:"money",color:"#8b3dff"},
   {id:"binance",name:"Binance",cat:"wallets",icon:"B",sub:"BINANCE",color:"#f0b90b"},
   {id:"bitcoin",name:"Bitcoin",cat:"wallets",icon:"₿",sub:"bitcoin",color:"#f7931a",badge:"BITCOIN"},
@@ -127,55 +127,75 @@ const PAY_METHODS = [
   {id:"usdc_bsc",name:"USDC",cat:"wallets",icon:"$",sub:"BSC",color:"#2775ca",badge:"BSC"},
   {id:"usdc_poly",name:"USDC",cat:"wallets",icon:"$",sub:"POLY",color:"#2775ca",badge:"POLY"},
   {id:"tron",name:"TRON",cat:"wallets",icon:"TRON",sub:"",color:"#ff0013",badge:"TRX"},
-  {id:"xrp",name:"XRP",cat:"wallets",icon:"✕",sub:"",color:"#23292f",badge:"XRP"},
+  {id:"xrp",name:"XRP",cat:"wallets",icon:"✕",sub:"",color:"#00aae4",badge:"XRP"},
   {id:"bch",name:"Bitcoin Cash",cat:"wallets",icon:"₿",sub:"",color:"#0ac18e",badge:"BCH"},
-  {id:"dogs",name:"DOGS",cat:"wallets",icon:"🐶",sub:"",color:"#ffffff",badge:"DOGS"},
+  {id:"dogs",name:"DOGS",cat:"wallets",icon:"🐶",sub:"",color:"#000",badge:"DOGS"},
   {id:"hmstr",name:"Hamster",cat:"wallets",icon:"🐹",sub:"",color:"#d4a017",badge:"HMSTR"},
   {id:"notcoin",name:"Notcoin",cat:"wallets",icon:"△",sub:"",color:"#f0b90b",badge:"NOTCOIN"},
   {id:"avax",name:"Avalanche",cat:"wallets",icon:"A",sub:"",color:"#e84142",badge:"AVAX"},
-  {id:"bnb",name:"BNB",cat:"wallets",icon:"◆",sub:"",color:"#f0b90b",badge:"BNB"},
+  {id:"bnb",name:"BNB",cat:"wallets",icon:"◇",sub:"",color:"#f0b90b",badge:"BNB"},
   {id:"matic",name:"Polygon",cat:"wallets",icon:"⬡",sub:"",color:"#8247e5",badge:"MATIC"},
-  {id:"dash",name:"Dash",cat:"wallets",icon:"Đ",sub:"",color:"#008ce7",badge:"DASH"},
-  {id:"ltc",name:"Litecoin",cat:"wallets",icon:"Ł",sub:"",color:"#5f80c9",badge:"LTC"},
+  {id:"dash",name:"Dash",cat:"wallets",icon:"D",sub:"",color:"#008ce7",badge:"DASH"},
+  {id:"ltc",name:"Litecoin",cat:"wallets",icon:"Ł",sub:"",color:"#345d9d",badge:"LTC"},
   {id:"gram",name:"Gram",cat:"wallets",icon:"◆",sub:"",color:"#2aabee",badge:"GRAM"},
   {id:"doge",name:"Dogecoin",cat:"wallets",icon:"Ð",sub:"",color:"#c2a633",badge:"DOGE"},
   {id:"skins",name:"Skins",cat:"wallets",icon:"SKINS",sub:"BACK",color:"#4a6cf7",badge:"Skins"},
-  {id:"sol",name:"Solana",cat:"wallets",icon:"◎",sub:"",color:"#9945ff",badge:"SOL"},
+  {id:"sol",name:"Solana",cat:"wallets",icon:"S",sub:"",color:"#9945ff",badge:"SOL"},
   {id:"yota",name:"Yota",cat:"wallets",icon:"Y",sub:"YOTA",color:"#00a8e8"},
   {id:"mts",name:"МТС",cat:"phone",icon:"МТС",sub:"",color:"#e30611"},
-  {id:"tele2",name:"Tele2",cat:"phone",icon:"TELE2",sub:"",color:"#ffffff"},
-  {id:"beeline",name:"Билайн",cat:"phone",icon:"🐝",sub:"билайн",color:"#ffcc00"},
+  {id:"tele2",name:"Tele2",cat:"phone",icon:"TELE2",sub:"",color:"#000"},
+  {id:"beeline",name:"Билайн",cat:"phone",icon:"Б",sub:"билайн",color:"#ffcc00"},
   {id:"megafon",name:"МегаФон",cat:"phone",icon:"M",sub:"МЕГАФОН",color:"#00b956"},
 ];
 
-/* ===== СОДЕРЖИМОЕ КЕЙСОВ ===== */
-/* Ключ = img кейса. Подставь своё содержимое сюда. */
+// Содержимое кейсов — Judy Hopps по скриншотам. Для остальных — заглушки.
 const CASE_CONTENT = {
   "judy-hopps": [
-    {n:"Cover",s:"Devious Cybercat",ch:2.162,r:"y",val:120},
-    {n:"AWM",s:"Mauve Avenger",ch:0.016,r:"r",val:8000},
-    {n:"Backpack",s:"Serpents Relic",ch:0.5,r:"o",val:992},
-    {n:"Backpack",s:"Snowflake Girl",ch:1.2,r:"o",val:400},
-    {n:"Helmet",s:"Inferno Rider",ch:0.8,r:"o",val:600},
-    {n:"Set",s:"Nimble Feline",ch:0.3,r:"r",val:2500},
-    {n:"Pan",s:"Frost Bite",ch:5,r:"y",val:80},
-    {n:"Parachute",s:"Bunny Drop",ch:8,r:"g",val:30},
-    {n:"Mask",s:"Judy Mask",ch:15,r:"g",val:15},
-    {n:"T-shirt",s:"ZPD Tee",ch:25,r:"",val:5},
-    {n:"Cap",s:"Carrot Cap",ch:20,r:"",val:3},
-    {n:"Shoes",s:"Bunny Boots",ch:22.022,r:"g",val:20},
+    {n:"Cover",s:"Devious Cybercat",ch:3.725,r:"y",val:382.19,em:"🎧"},
+    {n:"AWM",s:"Mauve Avenger",ch:0.018,r:"r",val:5000,em:"🔫"},
+    {n:"SCAR-L",s:"Water Blaster",ch:0.012,r:"r",val:3800,em:"🔫"},
+    {n:"Kar98K",s:"Titanium Shark",ch:0.02,r:"r",val:3000,em:"🔫"},
+    {n:"GROZA",s:"River Styx",ch:0.019,r:"r",val:2800,em:"🔫"},
+    {n:"Dacia",s:"Bee Sting",ch:0.017,r:"r",val:2162.95,em:"🚗"},
+    {n:"Backpack",s:"Serpents Relic",ch:0.392,r:"o",val:992.01,em:"🎒"},
+    {n:"Clothes",s:"Strayhound Style",ch:1.566,r:"o",val:805.66,em:"👤"},
+    {n:"Clothes",s:"Myriam Fares Festival",ch:1.14,r:"o",val:633.2,em:"👤"},
+    {n:"Clothes",s:"Mouech",ch:1.632,r:"o",val:561.82,em:"👤"},
+    {n:"Set",s:"Nimble Feline",ch:2.468,r:"o",val:480,em:"👤"},
+    {n:"Clothes",s:"Karol G GATÚBELA",ch:2.707,r:"o",val:447.5,em:"👤"},
+    {n:"Clothes",s:"Neon Wave",ch:3.402,r:"o",val:342.55,em:"👤"},
+    {n:"Clothes",s:"Nightspace Gladiator",ch:2.98,r:"o",val:305.04,em:"👤"},
+    {n:"QBZ",s:"Nether Phantom",ch:5.651,r:"o",val:175.6,em:"🔫"},
+    {n:"Helmet",s:"Inferno Rider",ch:6.148,r:"o",val:158.44,em:"⛑"},
+    {n:"Clothes",s:"Invader",ch:6.841,r:"o",val:142.38,em:"👤"},
+    {n:"Cars",s:"Ceratops Blitz",ch:0.013,r:"r",val:4200,em:"🚙"},
+    {n:"SCAR-L",s:"Risen Phoenix",ch:0.011,r:"r",val:3500,em:"🔫"},
+    {n:"Cars",s:"Will of Horus",ch:0.015,r:"r",val:2500,em:"🚙"},
+    {n:"Motocycle",s:"CVO Road Glide ST P",ch:0.016,r:"r",val:1900,em:"🏍"},
+    {n:"Cars",s:"Evangelion-02",ch:0.011,r:"r",val:1500,em:"🚙"},
+    {n:"Cars",s:"Speedster",ch:0.017,r:"r",val:1280,em:"🚙"},
+    {n:"Cars",s:"Merry Yeti",ch:0.02,r:"r",val:1180,em:"🚙"},
+    {n:"Cars",s:"Football Ambassador",ch:0.43,r:"o",val:900.55,em:"🚙"},
+    {n:"Motocycle",s:"Baby Shark & Wiliam",ch:0.951,r:"o",val:720.7,em:"🏍"},
+    {n:"AKM",s:"Skeletal Bloodbath",ch:4.415,r:"o",val:269.76,em:"🔫"},
+    {n:"Motocycle",s:"LINE FRIENDS Lovey",ch:5.069,r:"o",val:210.87,em:"🏍"},
+    {n:"M16A4",s:"Legend of the Fjord",ch:7.806,r:"y",val:120.8,em:"🔫"},
+    {n:"AKM",s:"Deep Sea Cyscout",ch:8.406,r:"y",val:106.14,em:"🔫"},
+    {n:"Backpack",s:"Smowflake Girl",ch:9.081,r:"y",val:95.28,em:"🎒"},
+    {n:"Backpack",s:"Legends of the Fjord",ch:9.937,r:"y",val:83.81,em:"🎒"},
+    {n:"M16A4",s:"Lost Civilization",ch:10.24,r:"y",val:78.42,em:"🔫"},
+    {n:"Cars",s:"Hellfire",ch:4.791,r:"y",val:232.14,em:"🚙"},
+    {n:"UC",s:"4510 UC",ch:0.013,r:"r",val:6000,em:"💵"},
+    {n:"UC",s:"1165 UC",ch:0.02,r:"r",val:1800,em:"💵"},
   ],
 };
-
-/* Дефолтный набор для кейсов без содержимого */
-function getCaseItems(imgKey){
-  if(CASE_CONTENT[imgKey]) return CASE_CONTENT[imgKey];
-  return [
-    {n:"Item",s:"Common Drop",ch:55,r:"",val:2},
-    {n:"Item",s:"Uncommon Drop",ch:25,r:"g",val:8},
-    {n:"Item",s:"Rare Drop",ch:12,r:"y",val:30},
-    {n:"Item",s:"Epic Drop",ch:5,r:"o",val:150},
-    {n:"Item",s:"Legendary Drop",ch:2.5,r:"o",val:600},
-    {n:"Item",s:"Mythic Drop",ch:0.5,r:"r",val:3000},
+// Заглушки для остальных кейсов
+DATA.forEach(sec=>sec.items.forEach(c=>{
+  if(!CASE_CONTENT[c.img]) CASE_CONTENT[c.img] = [
+    {n:"Item",s:"Common Drop",ch:50,r:"",val:2,em:"📦"},
+    {n:"Item",s:"Rare Drop",ch:30,r:"g",val:10,em:"📦"},
+    {n:"Item",s:"Epic Drop",ch:15,r:"y",val:50,em:"📦"},
+    {n:"Item",s:"Legendary Drop",ch:4.9,r:"o",val:200,em:"📦"},
+    {n:"Item",s:"Mythic Drop",ch:0.1,r:"r",val:2000,em:"📦"},
   ];
-}
+}));
