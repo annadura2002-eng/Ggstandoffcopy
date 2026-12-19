@@ -14,7 +14,8 @@ const DATA = [
    {n:"Главный подарок",p:29999,r:["","y","",""],h:"#5a4a3a",img:"glavnyy-podarok"},
  ]},
  {title:"Прокачка инвентаря", icon:"🔑", extras:[
-   {type:"banner",text:"Кейсы Паубг Мобайл бесплатно"}], items:[
+   {type:"progress"},
+   {type:"timer24"}], items:[
    {n:"Starter",lk:true,unlockAt:100,h:"#2a4a3a",img:"starter"},
    {n:"Epic",lk:true,unlockAt:500,h:"#4a2a5a",img:"epic"},
    {n:"Legendary",lk:true,unlockAt:1000,h:"#4a4a2a",img:"legendary"},
@@ -112,7 +113,7 @@ const WEAPONS = [
 const PAY_METHODS = [
   {id:"sbp",name:"СБП",cat:"cards",icon:"СБП",sub:"Система быстрых платежей",color:"#5b8def"},
   {id:"sbp2",name:"СБП",cat:"cards",icon:"СБП",sub:"Giftcard",color:"#5b8def",badge:"GIFTCARD"},
-  {id:"visa",name:"VISA / МИР",cat:"cards",icon:"VISA",sub:"Giftcard",color:"#1a1f71",badge:"GIFTCARD"},
+  {id:"visa",name:"VISA / МИР",cat:"cards",icon:"VISA",sub:"Giftcard",color:"#8b9dc3",badge:"GIFTCARD"},
   {id:"yoomoney",name:"ЮMoney",cat:"wallets",icon:"Ю",sub:"money",color:"#8b3dff"},
   {id:"binance",name:"Binance",cat:"wallets",icon:"B",sub:"BINANCE",color:"#f0b90b"},
   {id:"bitcoin",name:"Bitcoin",cat:"wallets",icon:"₿",sub:"bitcoin",color:"#f7931a",badge:"BITCOIN"},
@@ -126,23 +127,55 @@ const PAY_METHODS = [
   {id:"usdc_bsc",name:"USDC",cat:"wallets",icon:"$",sub:"BSC",color:"#2775ca",badge:"BSC"},
   {id:"usdc_poly",name:"USDC",cat:"wallets",icon:"$",sub:"POLY",color:"#2775ca",badge:"POLY"},
   {id:"tron",name:"TRON",cat:"wallets",icon:"TRON",sub:"",color:"#ff0013",badge:"TRX"},
-  {id:"xrp",name:"XRP",cat:"wallets",icon:"✕",sub:"",color:"#00aae4",badge:"XRP"},
+  {id:"xrp",name:"XRP",cat:"wallets",icon:"✕",sub:"",color:"#23292f",badge:"XRP"},
   {id:"bch",name:"Bitcoin Cash",cat:"wallets",icon:"₿",sub:"",color:"#0ac18e",badge:"BCH"},
-  {id:"dogs",name:"DOGS",cat:"wallets",icon:"🐶",sub:"",color:"#000",badge:"DOGS"},
+  {id:"dogs",name:"DOGS",cat:"wallets",icon:"🐶",sub:"",color:"#ffffff",badge:"DOGS"},
   {id:"hmstr",name:"Hamster",cat:"wallets",icon:"🐹",sub:"",color:"#d4a017",badge:"HMSTR"},
   {id:"notcoin",name:"Notcoin",cat:"wallets",icon:"△",sub:"",color:"#f0b90b",badge:"NOTCOIN"},
   {id:"avax",name:"Avalanche",cat:"wallets",icon:"A",sub:"",color:"#e84142",badge:"AVAX"},
-  {id:"bnb",name:"BNB",cat:"wallets",icon:"◇",sub:"",color:"#f0b90b",badge:"BNB"},
+  {id:"bnb",name:"BNB",cat:"wallets",icon:"◆",sub:"",color:"#f0b90b",badge:"BNB"},
   {id:"matic",name:"Polygon",cat:"wallets",icon:"⬡",sub:"",color:"#8247e5",badge:"MATIC"},
-  {id:"dash",name:"Dash",cat:"wallets",icon:"D",sub:"",color:"#008ce7",badge:"DASH"},
-  {id:"ltc",name:"Litecoin",cat:"wallets",icon:"Ł",sub:"",color:"#345d9d",badge:"LTC"},
+  {id:"dash",name:"Dash",cat:"wallets",icon:"Đ",sub:"",color:"#008ce7",badge:"DASH"},
+  {id:"ltc",name:"Litecoin",cat:"wallets",icon:"Ł",sub:"",color:"#5f80c9",badge:"LTC"},
   {id:"gram",name:"Gram",cat:"wallets",icon:"◆",sub:"",color:"#2aabee",badge:"GRAM"},
   {id:"doge",name:"Dogecoin",cat:"wallets",icon:"Ð",sub:"",color:"#c2a633",badge:"DOGE"},
   {id:"skins",name:"Skins",cat:"wallets",icon:"SKINS",sub:"BACK",color:"#4a6cf7",badge:"Skins"},
-  {id:"sol",name:"Solana",cat:"wallets",icon:"S",sub:"",color:"#9945ff",badge:"SOL"},
+  {id:"sol",name:"Solana",cat:"wallets",icon:"◎",sub:"",color:"#9945ff",badge:"SOL"},
   {id:"yota",name:"Yota",cat:"wallets",icon:"Y",sub:"YOTA",color:"#00a8e8"},
   {id:"mts",name:"МТС",cat:"phone",icon:"МТС",sub:"",color:"#e30611"},
-  {id:"tele2",name:"Tele2",cat:"phone",icon:"TELE2",sub:"",color:"#000"},
-  {id:"beeline",name:"Билайн",cat:"phone",icon:"Б",sub:"билайн",color:"#ffcc00"},
+  {id:"tele2",name:"Tele2",cat:"phone",icon:"TELE2",sub:"",color:"#ffffff"},
+  {id:"beeline",name:"Билайн",cat:"phone",icon:"🐝",sub:"билайн",color:"#ffcc00"},
   {id:"megafon",name:"МегаФон",cat:"phone",icon:"M",sub:"МЕГАФОН",color:"#00b956"},
 ];
+
+/* ===== СОДЕРЖИМОЕ КЕЙСОВ ===== */
+/* Ключ = img кейса. Подставь своё содержимое сюда. */
+const CASE_CONTENT = {
+  "judy-hopps": [
+    {n:"Cover",s:"Devious Cybercat",ch:2.162,r:"y",val:120},
+    {n:"AWM",s:"Mauve Avenger",ch:0.016,r:"r",val:8000},
+    {n:"Backpack",s:"Serpents Relic",ch:0.5,r:"o",val:992},
+    {n:"Backpack",s:"Snowflake Girl",ch:1.2,r:"o",val:400},
+    {n:"Helmet",s:"Inferno Rider",ch:0.8,r:"o",val:600},
+    {n:"Set",s:"Nimble Feline",ch:0.3,r:"r",val:2500},
+    {n:"Pan",s:"Frost Bite",ch:5,r:"y",val:80},
+    {n:"Parachute",s:"Bunny Drop",ch:8,r:"g",val:30},
+    {n:"Mask",s:"Judy Mask",ch:15,r:"g",val:15},
+    {n:"T-shirt",s:"ZPD Tee",ch:25,r:"",val:5},
+    {n:"Cap",s:"Carrot Cap",ch:20,r:"",val:3},
+    {n:"Shoes",s:"Bunny Boots",ch:22.022,r:"g",val:20},
+  ],
+};
+
+/* Дефолтный набор для кейсов без содержимого */
+function getCaseItems(imgKey){
+  if(CASE_CONTENT[imgKey]) return CASE_CONTENT[imgKey];
+  return [
+    {n:"Item",s:"Common Drop",ch:55,r:"",val:2},
+    {n:"Item",s:"Uncommon Drop",ch:25,r:"g",val:8},
+    {n:"Item",s:"Rare Drop",ch:12,r:"y",val:30},
+    {n:"Item",s:"Epic Drop",ch:5,r:"o",val:150},
+    {n:"Item",s:"Legendary Drop",ch:2.5,r:"o",val:600},
+    {n:"Item",s:"Mythic Drop",ch:0.5,r:"r",val:3000},
+  ];
+}
