@@ -134,14 +134,11 @@
       <button class="deposit-back" id="depositBack">‹</button>
       <div class="deposit-balance"><span class="db-label">Баланс</span><span class="db-value" id="depositBalance">0 G</span></div>
     </div>
-
     <div class="deposit-tabs">
       <button class="dtab active" data-dtab="topup">💳 Пополнение</button>
       <button class="dtab" data-dtab="offers">🎁 Предложения</button>
     </div>
-
     <div class="deposit-content" id="depositContent">
-      <!-- БАННЕР БОНУСА -->
       <div class="bonus-banner">
         <div class="bb-text">
           <div class="bb-title">БОНУС НА ПОПОЛНЕНИЕ</div>
@@ -149,36 +146,19 @@
         </div>
         <div class="bb-img">💳+</div>
       </div>
-
-      <!-- ПРОМОКОД -->
       <div class="promo-row">
-        <div class="promo-input">
-          <span class="promo-ico">🎟</span>
-          <input type="text" placeholder="Промокод" id="promoInput">
-        </div>
+        <div class="promo-input"><span class="promo-ico">🎟</span><input type="text" placeholder="Промокод" id="promoInput"></div>
         <button class="promo-go">→</button>
       </div>
-
-      <!-- СТРАНА -->
-      <div class="country-sel">
-        <span class="country-flag">🇷🇺</span>
-        <span class="country-name">РОССИЯ</span>
-        <span class="country-arr">⌄</span>
-      </div>
-
-      <!-- ТАБЫ МЕТОДОВ -->
+      <div class="country-sel"><span class="country-flag">🇷🇺</span><span class="country-name">РОССИЯ</span><span class="country-arr">⌄</span></div>
       <div class="method-tabs">
         <button class="mtab active" data-cat="all"><span class="mcoin"></span> ВСЕ</button>
         <button class="mtab" data-cat="cards">💳 КАРТЫ</button>
         <button class="mtab" data-cat="wallets">👛 КОШЕЛЬКИ</button>
         <button class="mtab" data-cat="phone">📱 ТЕЛЕФОН</button>
       </div>
-
-      <!-- СЕТКА МЕТОДОВ -->
       <div class="methods-grid" id="methodsGrid"></div>
     </div>
-
-    <!-- ФОРМА ОПЛАТЫ (скрыта по умолчанию) -->
     <div class="pay-form" id="payForm" style="display:none">
       <div class="pf-selected">
         <div>
@@ -188,12 +168,10 @@
         <div class="pf-sel-logo" id="pfSelLogo">TELE2</div>
         <button class="pf-back" id="pfBack">⌄</button>
       </div>
-
       <div class="pf-sum-row">
         <div class="pf-sum-title">СУММА</div>
         <div class="pf-sum-min">МИНИМУМ: 100 <span class="g-coin"></span></div>
       </div>
-
       <div class="pf-quick">
         <button class="pf-q" data-v="100">100 <span class="g-coin"></span></button>
         <button class="pf-q" data-v="500">500 <span class="g-coin"></span></button>
@@ -201,19 +179,9 @@
         <button class="pf-q" data-v="2000">2 000 <span class="g-coin"></span></button>
         <button class="pf-q" data-v="5000">5 000 <span class="g-coin"></span></button>
       </div>
-
-      <div class="pf-input-row">
-        <span class="f-coin"></span>
-        <input type="number" id="pfAmount" value="100" min="100">
-      </div>
-
-      <div class="pf-bonus" id="pfBonus">
-        <span class="pf-bonus-ico">✓</span>
-        <span>+20 <span class="g-coin"></span> при пополнении от 100 <span class="g-coin"></span></span>
-      </div>
-
+      <div class="pf-input-row"><span class="f-coin"></span><input type="number" id="pfAmount" value="100" min="100"></div>
+      <div class="pf-bonus" id="pfBonus"><span class="pf-bonus-ico">✓</span><span>+20 <span class="g-coin"></span> при пополнении от 100 <span class="g-coin"></span></span></div>
       <div class="pf-total">НА ВАШ БАЛАНС ПОСТУПИТ: <span id="pfTotal" class="pf-total-val">120 G</span></div>
-
       <div class="pf-cookie-banner">
         <div class="pcb-text">
           <div class="pcb-title">+20 🍪 за этот депозит</div>
@@ -222,21 +190,82 @@
         </div>
         <button class="pcb-arr">⌄</button>
       </div>
-
-      <label class="pf-agree">
-        <input type="checkbox" id="pfAgree">
-        <span>Я принимаю условия <a href="#">Пользовательского соглашения</a></span>
-      </label>
-
+      <label class="pf-agree"><input type="checkbox" id="pfAgree"><span>Я принимаю условия <a href="#">Пользовательского соглашения</a></span></label>
       <button class="pf-submit" id="pfSubmit">💳 ПОПОЛНИТЬ</button>
     </div>
   </div>
 </div>
 
-<!-- УВЕДОМЛЕНИЕ -->
+<!-- СТРАНИЦА ОТКРЫТИЯ КЕЙСА -->
+<div class="case-page" id="casePage">
+  <div class="cp-header">
+    <button class="cp-back" id="cpBack">←</button>
+    <div class="cp-title" id="cpTitle">Название кейса</div>
+    <button class="cp-fav" id="cpFav">♡</button>
+  </div>
+  <div class="cp-limit" id="cpLimit" style="display:none">
+    <div class="cp-limit-label">ЛИМИТ ОТКРЫТИЙ</div>
+    <div class="cp-limit-value"><span id="cpLimCur">0</span> / <span id="cpLimMax">5000</span></div>
+    <div class="cp-limit-bar"><div class="cp-limit-fill" id="cpLimFill" style="width:0%"></div></div>
+  </div>
+  <div class="cp-open-zone" id="cpOpenZone">
+    <div class="cp-case-img" id="cpCaseImg"></div>
+    <div class="cp-state cp-state-idle" id="cpStateIdle">
+      <div class="cp-mults">
+        <button class="cp-mult active" data-m="1">X1</button>
+        <button class="cp-mult" data-m="2">X2</button>
+        <button class="cp-mult" data-m="3">X3</button>
+        <button class="cp-mult" data-m="4">X4</button>
+        <button class="cp-mult" data-m="5">X5</button>
+      </div>
+      <button class="cp-fast" id="cpFast">⚡ БЫСТРО</button>
+      <button class="cp-open-btn" id="cpOpenBtn">ОТКРЫТЬ ЗА <span id="cpOpenPrice">0</span> G</button>
+    </div>
+    <div class="cp-state cp-state-spin" id="cpStateSpin" style="display:none">
+      <div class="cp-carousel-wrap">
+        <div class="cp-carousel" id="cpCarousel"></div>
+        <div class="cp-carousel-pointer">▼</div>
+      </div>
+      <div class="cp-dots" id="cpDots"></div>
+      <div class="cp-spin-label">ОТКРЫВАЕТСЯ</div>
+    </div>
+    <div class="cp-state cp-state-result" id="cpStateResult" style="display:none">
+      <div class="cp-result-wrap" id="cpResultWrap"></div>
+      <button class="cp-result-btn again" id="cpAgain">↻ ПОПРОБОВАТЬ ЕЩЕ РАЗ</button>
+      <button class="cp-result-btn sell" id="cpSell">$ ПРОДАТЬ ЗА <span id="cpSellPrice">0</span> G</button>
+      <button class="cp-result-btn contract" id="cpContract">★ ДОБАВИТЬ В КОНТРАКТ</button>
+    </div>
+    <div class="cp-state cp-state-nobal" id="cpStateNobal" style="display:none">
+      <div class="cp-nobal-box">
+        <div class="cp-nobal-title"><span id="cpNobalPrice">0</span> G - НЕ ХВАТАЕТ <span id="cpNobalNeed">0</span> G</div>
+        <div class="cp-nobal-sub">Недостаточно средств для открытия кейса</div>
+      </div>
+      <button class="cp-open-btn" id="cpTopupBtn">💳 ПОПОЛНИТЬ БАЛАНС</button>
+    </div>
+    <div class="cp-state cp-state-noauth" id="cpStateNoauth" style="display:none">
+      <div class="cp-noauth-box">
+        <div class="cp-noauth-title">ВЫ НЕ АВТОРИЗОВАНЫ!</div>
+        <div class="cp-noauth-sub">Для открытия кейсов необходимо пройти авторизацию</div>
+      </div>
+      <button class="cp-open-btn" id="cpAuthBtn">ВОЙТИ</button>
+    </div>
+  </div>
+  <div class="cp-contents">
+    <div class="cp-contents-head">
+      <div class="cp-contents-title">СОДЕРЖИМОЕ КЕЙСА</div>
+      <div class="cp-contents-icons">
+        <div class="cp-rar-icon"><i class="g"></i><i class="y"></i><i class="o"></i></div>
+        <div class="cp-info-icon">ⓘ</div>
+      </div>
+    </div>
+    <div class="cp-contents-grid" id="cpContentsGrid"></div>
+  </div>
+</div>
+
+<!-- ТОСТ -->
 <div class="toast" id="toast"></div>
 
 <script src="js/data.js"></script>
 <script src="js/app.js"></script>
 </body>
-          </html>
+</html>
