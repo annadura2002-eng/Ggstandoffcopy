@@ -14,23 +14,22 @@ function caseHTML(c, locked){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
 
-  // прокачка инвентаря — порог трат за 24ч
+  // прокачка инвентаря — замок или кнопка Открыть
   if(c.unlockAt){
     const done = getSpend24h() >= c.unlockAt;
     const price = done
       ? `<button class="open-btn" data-open="${c.n}">Открыть</button>`
-      : `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>
-         <div class="unlock-hint">Потрать <b>${c.unlockAt} G</b> за 24ч<br>(${Math.min(getSpend24h(),c.unlockAt)} / ${c.unlockAt} G)</div>`;
+      : `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`;
     return `<div class="cs ${done?"unlocked-case":""}" data-name="${c.n.toLowerCase()}" data-price="${c.unlockAt}" data-rar="${rar}" data-unlock="${c.unlockAt}">
       <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
-      ${price}</div>`;
+      ${price}<div class="nm">${c.n}</div></div>`;
   }
 
   const price = locked
     ? `<div class="price lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></div>`
     : `<div class="price">${c.p} <span class="c">G</span></div>`;
   const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
-  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}">
+  return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}" data-img="${c.img}" data-limmax="${c.prog?c.prog.m:0}" data-limcur="${c.prog?c.prog.c:0}">
     <div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>
     ${price}<div class="rar">${rarHTML(c.r)}</div>
     <div class="nm">${c.n}</div>${prog}</div>`;
@@ -39,7 +38,7 @@ function caseHTML(c, locked){
 function caseInner(c){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
-  return `<div class="cs" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div></div>`;
+  return `<div class="cs" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}" data-img="${c.img}" data-limmax="0" data-limcur="0"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div></div>`;
 }
 
 const root = document.getElementById("root");
@@ -52,7 +51,16 @@ DATA.forEach((sec,i)=>{
     html += `<div class="extras">`;
     sec.extras.forEach(e=>{
       if(e.type==="banner") html += `<div class="banner">${e.text}</div>`;
-      if(e.type==="timer")  html += `<div class="timer-box">🕐 ${e.text}</div>`;
+      if(e.type==="progress") html += `
+        <div class="prog-card">
+          <div class="prog-card-title">Кейсы Паорг Мобайл бесплатно</div>
+          <div class="prog-card-row">
+            <span class="pcr-label">До следующего кейса</span>
+            <span class="pcr-value"><span id="pcSpent">0</span> G из <span id="pcNeed">100</span> G</span>
+          </div>
+          <div class="pcr-bar"><div class="pcr-fill" id="pcFill" style="width:0%"></div></div>
+        </div>`;
+      if(e.type==="timer24") html += `<div class="timer-box">🕐 <span id="resetTimer">24:00:00</span></div>`;
     });
     html += `</div>`;
   }
@@ -70,7 +78,7 @@ DATA.forEach((sec,i)=>{
   root.appendChild(el);
 });
 
-/* ===== карусель ===== */
+/* ===== карусель оружейной ===== */
 const weapSec = document.createElement("div");
 weapSec.className = "sec";
 weapSec.id = "sec-weap";
@@ -98,7 +106,7 @@ let W,H,flakes=[];
 function resize(){W=cvs.width=innerWidth;H=cvs.height=innerHeight}
 resize();addEventListener("resize",resize);
 for(let i=0;i<80;i++) flakes.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2+1,s:Math.random()*.5+.2,w:Math.random()*.5-.25});
-function snow(){
+(function snow(){
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle="#fff";
   flakes.forEach(f=>{
@@ -109,8 +117,7 @@ function snow(){
     if(f.x>W)f.x=0;if(f.x<0)f.x=W;
   });
   requestAnimationFrame(snow);
-}
-snow();
+})();
 
 /* ===== меню категорий ===== */
 const sel = document.getElementById("catSel");
@@ -125,24 +132,28 @@ DATA.forEach((sec,i)=>{
   };
   catMenu.appendChild(d);
 });
-sel.onclick = ()=>{sel.classList.toggle("open");catMenu.classList.toggle("open")};
+sel.onclick = (e)=>{e.stopPropagation();sel.classList.toggle("open");catMenu.classList.toggle("open")};
 document.addEventListener("click",e=>{if(!sel.contains(e.target)){sel.classList.remove("open");catMenu.classList.remove("open")}});
 
 /* ===== счётчики футера ===== */
-const counters = document.querySelectorAll("[data-count]");
-const anim = (el)=>{
-  const target = +el.dataset.count, dur = 2000, start = performance.now();
-  const step = (t)=>{
-    const p = Math.min((t-start)/dur,1), ease = 1-Math.pow(1-p,3);
-    el.textContent = Math.floor(target*ease).toLocaleString("ru");
-    if(p<1) requestAnimationFrame(step); else el.textContent = target.toLocaleString("ru");
-  };
-  requestAnimationFrame(step);
-};
-const io = new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){anim(e.target);io.unobserve(e.target)}}));
-counters.forEach(c=>io.observe(c));
+document.querySelectorAll("[data-count]").forEach(el=>{
+  const target = +el.dataset.count;
+  const io2 = new IntersectionObserver(es=>es.forEach(en=>{
+    if(en.isIntersecting){
+      const dur=2000,start=performance.now();
+      const step=(t)=>{
+        const p=Math.min((t-start)/dur,1),ease=1-Math.pow(1-p,3);
+        el.textContent=Math.floor(target*ease).toLocaleString("ru");
+        if(p<1)requestAnimationFrame(step);else el.textContent=target.toLocaleString("ru");
+      };
+      requestAnimationFrame(step);
+      io2.unobserve(el);
+    }
+  }));
+  io2.observe(el);
+});
 
-/* ===== живые счётчики ===== */
+/* ===== живые счётчики кейсов ===== */
 const progRefs = [];
 document.querySelectorAll(".prog").forEach(el=>{
   const cur = +el.querySelector(".cur").textContent.replace(/\s/g,"");
@@ -163,9 +174,107 @@ setInterval(()=>{
     ref.el.style.setProperty("--p", pct+"%");
     ref.fl.style.width = pct+"%";
     ref.tb.style.left   = pct+"%";
-    ref.cur.textContent = ref.cur.toLocaleString("ru");
+    ref.el.querySelector(".cur").textContent = ref.cur.toLocaleString("ru");
   }
 }, 2500);
+
+/* ===== БАЛАНС ===== */
+function getBalance(){return +localStorage.getItem("gg_balance")||0}
+function setBalance(v){localStorage.setItem("gg_balance",v)}
+
+/* ===== ТРАТЫ ЗА 24 ЧАСА ===== */
+const DAY = 24*60*60*1000;
+function getResetAt(){return +localStorage.getItem("gg_reset_at")||0}
+function setResetAt(t){localStorage.setItem("gg_reset_at", t)}
+function getSpendLog(){return JSON.parse(localStorage.getItem("gg_spend")||"[]")}
+function recordSpend(v){
+  if(!getResetAt() || Date.now() > getResetAt()){
+    localStorage.setItem("gg_spend", JSON.stringify([]));
+    setResetAt(Date.now() + DAY);
+  }
+  const log = getSpendLog().filter(e => Date.now()-e.t < DAY);
+  log.push({t:Date.now(), v:v});
+  localStorage.setItem("gg_spend", JSON.stringify(log));
+}
+function getSpend24h(){
+  if(!getResetAt() || Date.now() > getResetAt()) return 0;
+  return getSpendLog().reduce((s,e)=> s + e.v, 0);
+}
+function checkReset(){
+  const r = getResetAt();
+  if(r && Date.now() > r){
+    localStorage.setItem("gg_spend", JSON.stringify([]));
+    setResetAt(0);
+    refreshUnlocks();
+  }
+}
+function nextThreshold(){
+  const spend = getSpend24h();
+  const locked = [...document.querySelectorAll(".cs[data-unlock]")]
+    .map(c=>+c.dataset.unlock)
+    .filter(v=>v > spend)
+    .sort((a,b)=>a-b);
+  return locked[0] || null;
+}
+function updateProgressPanel(){
+  const spent = getSpend24h();
+  const need = nextThreshold();
+  const pcSpent = document.getElementById("pcSpent");
+  const pcNeed  = document.getElementById("pcNeed");
+  const pcFill  = document.getElementById("pcFill");
+  if(pcSpent && pcNeed && pcFill){
+    if(need){
+      pcSpent.textContent = Math.min(spent, need);
+      pcNeed.textContent  = need;
+      pcFill.style.width  = Math.min(100,(spent/need)*100) + "%";
+    } else {
+      pcSpent.textContent = spent;
+      pcNeed.textContent  = spent;
+      pcFill.style.width  = "100%";
+    }
+  }
+}
+function refreshUnlocks(){
+  document.querySelectorAll(".cs[data-unlock]").forEach(card=>{
+    const need = +card.dataset.unlock;
+    const done = getSpend24h() >= need;
+    card.classList.toggle("unlocked-case", done);
+    const lock = card.querySelector(".price.lk");
+    const oldBtn = card.querySelector(".open-btn");
+    const nm = card.querySelector(".nm");
+    const name = nm ? nm.textContent : "";
+    if(done && lock){
+      lock.remove();
+      const b = document.createElement("button");
+      b.className = "open-btn";
+      b.dataset.open = name;
+      b.textContent = "Открыть";
+      card.appendChild(b);
+    }
+    if(!done && oldBtn){
+      oldBtn.remove();
+      const p = document.createElement("div");
+      p.className = "price lk";
+      p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`;
+      const art = card.querySelector(".art");
+      card.insertBefore(p, art.nextSibling);
+    }
+  });
+  updateProgressPanel();
+}
+function tickTimer(){
+  const el = document.getElementById("resetTimer");
+  if(!el) return;
+  const r = getResetAt();
+  if(!r){ el.textContent = "24:00:00"; return; }
+  let left = r - Date.now();
+  if(left <= 0){ checkReset(); left = 0; }
+  const h = Math.floor(left/3600000);
+  const m = Math.floor((left%3600000)/60000);
+  const s = Math.floor((left%60000)/1000);
+  el.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+}
+setInterval(tickTimer, 1000);
 
 /* ===== АВТОРИЗАЦИЯ ===== */
 const authModal = document.getElementById("authModal");
@@ -191,34 +300,19 @@ document.querySelectorAll(".modal-tab").forEach(tab=>{
     loginError.textContent="";regError.textContent="";
   };
 });
-
 function openAuth(){authModal.classList.add("open")}
 function closeAuth(){authModal.classList.remove("open");loginError.textContent="";regError.textContent=""}
-
 function openLogout(){
   const current = localStorage.getItem("gg_current");
   logoutSub.textContent = `Ты выйдешь из аккаунта "${current}"`;
   logoutModal.classList.add("open");
 }
 function closeLogout(){logoutModal.classList.remove("open")}
-
-function handleLoginClick(){
-  const current = localStorage.getItem("gg_current");
-  if(current) openLogout(); else openAuth();
-}
-topLoginBtn.onclick = handleLoginClick;
-bottomLoginBtn.onclick = handleLoginClick;
-
 modalClose.onclick = closeAuth;
 authModal.onclick = (e)=>{if(e.target===authModal)closeAuth()};
 logoutModal.onclick = (e)=>{if(e.target===logoutModal)closeLogout()};
 logoutCancel.onclick = closeLogout;
-
-logoutConfirm.onclick = ()=>{
-  localStorage.removeItem("gg_current");
-  updateAuthUI();
-  closeLogout();
-};
+logoutConfirm.onclick = ()=>{localStorage.removeItem("gg_current");updateAuthUI();closeLogout()};
 
 registerForm.onsubmit = (e)=>{
   e.preventDefault();
@@ -237,7 +331,6 @@ registerForm.onsubmit = (e)=>{
   closeAuth();
   registerForm.reset();
 };
-
 loginForm.onsubmit = (e)=>{
   e.preventDefault();
   const inputs = loginForm.querySelectorAll("input");
@@ -250,10 +343,6 @@ loginForm.onsubmit = (e)=>{
   closeAuth();
   loginForm.reset();
 };
-
-/* ===== БАЛАНС ===== */
-function getBalance(){return +localStorage.getItem("gg_balance")||0}
-function setBalance(v){localStorage.setItem("gg_balance",v)}
 
 function updateAuthUI(){
   const current = localStorage.getItem("gg_current");
@@ -271,77 +360,6 @@ function updateAuthUI(){
     bottomLoginBtn.onclick = openAuth;
   }
 }
-
-/* ===== ТРАТЫ ЗА 24 ЧАСА + ПРОКАЧКА ===== */
-function getSpendLog(){return JSON.parse(localStorage.getItem("gg_spend")||"[]")}
-function recordSpend(v){
-  const log = getSpendLog().filter(e => Date.now()-e.t < 24*60*60*1000);
-  log.push({t:Date.now(), v:v});
-  localStorage.setItem("gg_spend", JSON.stringify(log));
-}
-function getSpend24h(){
-  return getSpendLog().reduce((s,e)=> s + (Date.now()-e.t < 24*60*60*1000 ? e.v : 0), 0);
-}
-
-function refreshUnlocks(){
-  document.querySelectorAll(".cs[data-unlock]").forEach(card=>{
-    const need = +card.dataset.unlock;
-    const done = getSpend24h() >= need;
-    card.classList.toggle("unlocked-case", done);
-    const art = card.querySelector(".art");
-    const oldBtn = card.querySelector(".open-btn");
-    const oldLock = card.querySelector(".price.lk");
-    const oldHint = card.querySelector(".unlock-hint");
-    const name = card.querySelector(".nm") ? card.querySelector(".nm").textContent : "";
-    if(done){
-      if(oldLock) oldLock.remove();
-      if(oldHint) oldHint.remove();
-      if(!oldBtn){
-        const b = document.createElement("button");
-        b.className = "open-btn";
-        b.dataset.open = name;
-        b.textContent = "Открыть";
-        card.appendChild(b);
-      }
-    } else {
-      if(oldBtn) oldBtn.remove();
-      if(!oldLock){
-        const p = document.createElement("div");
-        p.className = "price lk";
-        p.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="11" width="12" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`;
-        card.insertBefore(p, art.nextSibling);
-        const h = document.createElement("div");
-        h.className = "unlock-hint";
-        h.innerHTML = `Потрать <b>${need} G</b> за 24ч<br>(${Math.min(getSpend24h(),need)} / ${need} G)`;
-        p.after(h);
-      } else if(oldHint){
-        oldHint.innerHTML = `Потрать <b>${need} G</b> за 24ч<br>(${Math.min(getSpend24h(),need)} / ${need} G)`;
-      }
-    }
-  });
-}
-
-/* ===== КЛИК ПО КАРТОЧКЕ (покупка обычного кейса) ===== */
-document.addEventListener("click",(e)=>{
-  const openBtn = e.target.closest(".open-btn");
-  if(openBtn){
-    showToast(`Меню кейса "${openBtn.dataset.open}" — в разработке`);
-    return;
-  }
-  const card = e.target.closest(".cs[data-name]:not([data-unlock])");
-  if(!card) return;
-  const price = +card.dataset.price;
-  const nameEl = card.querySelector(".nm");
-  if(!nameEl) return;
-  const name = nameEl.textContent;
-  const bal = getBalance();
-  if(bal < price){showToast(`Недостаточно G. Нужно ${price} G`);return}
-  setBalance(bal - price);
-  recordSpend(price);
-  showToast(`Кейс "${name}" открыт за ${price} G`);
-  updateAuthUI();
-  refreshUnlocks();
-});
 
 /* ===== СТРАНИЦА ПОПОЛНЕНИЯ ===== */
 const depositPage = document.getElementById("depositPage");
@@ -370,7 +388,6 @@ function openDeposit(){
   renderMethods("all");
 }
 depositBack.onclick = ()=> depositPage.classList.remove("open");
-
 document.querySelectorAll(".mtab").forEach(tab=>{
   tab.onclick = ()=>{
     document.querySelectorAll(".mtab").forEach(t=>t.classList.remove("active"));
@@ -378,7 +395,6 @@ document.querySelectorAll(".mtab").forEach(tab=>{
     renderMethods(tab.dataset.cat);
   };
 });
-
 function renderMethods(cat){
   const filtered = cat==="all" ? PAY_METHODS : PAY_METHODS.filter(m=>m.cat===cat);
   methodsGrid.innerHTML = filtered.map(m=>`
@@ -386,13 +402,11 @@ function renderMethods(cat){
       ${m.badge?`<div class="mc-badge">${m.badge}</div>`:""}
       <div class="mc-icon" style="color:${m.color}">${m.icon}</div>
       ${m.sub?`<div class="mc-sub">${m.sub}</div>`:""}
-    </div>
-  `).join("");
+    </div>`).join("");
   methodsGrid.querySelectorAll(".method-card").forEach(card=>{
     card.onclick = ()=> openPayForm(card.dataset.id);
   });
 }
-
 function openPayForm(id){
   const m = PAY_METHODS.find(x=>x.id===id);
   if(!m) return;
@@ -404,38 +418,25 @@ function openPayForm(id){
   pfAmount.value = 100;
   updatePayTotal();
 }
-pfBack.onclick = ()=>{
-  payForm.style.display = "none";
-  depositContent.style.display = "block";
-};
-
+pfBack.onclick = ()=>{payForm.style.display="none";depositContent.style.display="block"};
 document.querySelectorAll(".pf-q").forEach(q=>{
-  q.onclick = ()=>{
-    pfAmount.value = q.dataset.v;
-    updatePayTotal();
-  };
+  q.onclick = ()=>{pfAmount.value = q.dataset.v;updatePayTotal()};
 });
 pfAmount.addEventListener("input", updatePayTotal);
-
 function updatePayTotal(){
   const v = +pfAmount.value || 0;
   const bonus = v >= 100 ? 20 : 0;
-  const total = v + bonus;
-  pfTotal.textContent = total + " G";
+  pfTotal.textContent = (v+bonus) + " G";
   pfBonus.style.display = v >= 100 ? "flex" : "none";
-  const need = Math.max(0, 200 - v);
-  pcbAdd.textContent = need + " G";
+  pcbAdd.textContent = Math.max(0, 200 - v) + " G";
   pcbGet.textContent = "+" + (v >= 200 ? 30 : 20) + " 🍪";
-  const pct = Math.min(100, (v/200)*100);
-  pcbFill.style.width = pct + "%";
+  pcbFill.style.width = Math.min(100,(v/200)*100) + "%";
 }
-
 pfSubmit.onclick = ()=>{
   if(!pfAgree.checked){showToast("Прими условия соглашения");return}
   const v = +pfAmount.value || 0;
   if(v < 100){showToast("Минимум 100 G");return}
-  const bonus = v >= 100 ? 20 : 0;
-  const total = v + bonus;
+  const total = v + (v >= 100 ? 20 : 0);
   setBalance(getBalance() + total);
   updateAuthUI();
   depositBalance.textContent = getBalance().toFixed(2) + " G";
@@ -449,7 +450,8 @@ function showToast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg;
   t.classList.add("show");
-  setTimeout(()=>t.classList.remove("show"), 2500);
+  clearTimeout(t._tm);
+  t._tm = setTimeout(()=>t.classList.remove("show"), 2500);
 }
 
 /* ===== ПАНЕЛЬ ФИЛЬТРА ===== */
@@ -465,18 +467,13 @@ const adrenCells = document.querySelectorAll(".f-adren-cell");
 filterBtn.onclick = ()=> filterOverlay.classList.add("open");
 fClose.onclick = ()=> filterOverlay.classList.remove("open");
 filterOverlay.onclick = (e)=>{ if(e.target===filterOverlay) filterOverlay.classList.remove("open"); };
-
-adrenCells.forEach(cell=>{ cell.onclick = ()=> cell.classList.toggle("sel"); });
-
+adrenCells.forEach(cell=>{ cell.onclick = ()=>{ cell.classList.toggle("sel"); applyFilter(); }; });
 fClear.onclick = ()=>{
   fName.value=""; fMin.value=0; fMax.value=29999;
   adrenCells.forEach(c=>c.classList.remove("sel"));
   applyFilter();
 };
-
 [fName,fMin,fMax].forEach(el=> el.addEventListener("input", applyFilter));
-adrenCells.forEach(el=> el.addEventListener("click", applyFilter));
-
 function applyFilter(){
   const q = fName.value.trim().toLowerCase();
   const lo = +fMin.value || 0;
@@ -493,5 +490,215 @@ function applyFilter(){
   });
 }
 
+/* ===== СТРАНИЦА ОТКРЫТИЯ КЕЙСА ===== */
+const casePage = document.getElementById("casePage");
+const cpBack = document.getElementById("cpBack");
+const cpTitle = document.getElementById("cpTitle");
+const cpFav = document.getElementById("cpFav");
+const cpLimit = document.getElementById("cpLimit");
+const cpLimCur = document.getElementById("cpLimCur");
+const cpLimMax = document.getElementById("cpLimMax");
+const cpLimFill = document.getElementById("cpLimFill");
+const cpCaseImg = document.getElementById("cpCaseImg");
+const cpStateIdle = document.getElementById("cpStateIdle");
+const cpStateSpin = document.getElementById("cpStateSpin");
+const cpStateResult = document.getElementById("cpStateResult");
+const cpStateNobal = document.getElementById("cpStateNobal");
+const cpStateNoauth = document.getElementById("cpStateNoauth");
+const cpOpenBtn = document.getElementById("cpOpenBtn");
+const cpOpenPrice = document.getElementById("cpOpenPrice");
+const cpFast = document.getElementById("cpFast");
+const cpCarousel = document.getElementById("cpCarousel");
+const cpDots = document.getElementById("cpDots");
+const cpAgain = document.getElementById("cpAgain");
+const cpSell = document.getElementById("cpSell");
+const cpSellPrice = document.getElementById("cpSellPrice");
+const cpContract = document.getElementById("cpContract");
+const cpResultWrap = document.getElementById("cpResultWrap");
+const cpNobalPrice = document.getElementById("cpNobalPrice");
+const cpNobalNeed = document.getElementById("cpNobalNeed");
+const cpTopupBtn = document.getElementById("cpTopupBtn");
+const cpAuthBtn = document.getElementById("cpAuthBtn");
+const cpContentsGrid = document.getElementById("cpContentsGrid");
+
+let currentCase = null;
+let currentMult = 1;
+let isFast = false;
+let currentWin = null;
+let spinning = false;
+
+// клик по карточке кейса → открыть страницу кейса
+document.addEventListener("click",(e)=>{
+  const openBtn = e.target.closest(".open-btn");
+  if(openBtn){
+    showToast(`Меню кейса "${openBtn.dataset.open}" — в разработке`);
+    return;
+  }
+  const card = e.target.closest(".cs[data-img]");
+  if(!card) return;
+  openCasePage({
+    name: card.querySelector(".nm").textContent,
+    imgKey: card.dataset.img,
+    imgSrc: card.querySelector("img.real") ? card.querySelector("img.real").src : "",
+    price: +card.dataset.price,
+    limMax: +card.dataset.limmax || 0,
+    limCur: +card.dataset.limcur || 0,
+  });
+});
+
+function openCasePage(c){
+  currentCase = c;
+  currentMult = 1;
+  spinning = false;
+  cpTitle.textContent = c.name;
+  cpCaseImg.innerHTML = c.imgSrc ? `<img src="${c.imgSrc}" alt="">` : `<div style="font-size:80px">📦</div>`;
+  if(c.limMax > 0){
+    cpLimit.style.display = "block";
+    cpLimCur.textContent = c.limCur.toLocaleString("ru");
+    cpLimMax.textContent = c.limMax.toLocaleString("ru");
+    cpLimit.style.setProperty("--lp",(c.limCur/c.limMax*100)+"%");
+    cpLimFill.style.width = (c.limCur/c.limMax*100)+"%";
+  } else {
+    cpLimit.style.display = "none";
+  }
+  renderContents();
+  showState("idle");
+  updateMultUI();
+  casePage.classList.add("open");
+  casePage.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+
+cpBack.onclick = ()=>{casePage.classList.remove("open");document.body.style.overflow=""};
+cpFav.onclick = ()=> cpFav.classList.toggle("active");
+
+function showState(s){
+  [cpStateIdle,cpStateSpin,cpStateResult,cpStateNobal,cpStateNoauth].forEach(el=>el.style.display="none");
+  ({idle:cpStateIdle,spin:cpStateSpin,result:cpStateResult,nobal:cpStateNobal,noauth:cpStateNoauth})[s].style.display="flex";
+}
+
+document.querySelectorAll(".cp-mult").forEach(b=>{
+  b.onclick = ()=>{currentMult = +b.dataset.m;updateMultUI()};
+});
+function updateMultUI(){
+  document.querySelectorAll(".cp-mult").forEach(b=>b.classList.toggle("active", +b.dataset.m === currentMult));
+  cpOpenPrice.textContent = (currentCase.price * currentMult).toLocaleString("ru");
+}
+cpFast.onclick = ()=>{isFast = !isFast; cpFast.classList.toggle("on", isFast)};
+cpOpenBtn.onclick = doOpen;
+cpAuthBtn.onclick = ()=>{casePage.classList.remove("open");document.body.style.overflow="";openAuth()};
+cpTopupBtn.onclick = ()=>{casePage.classList.remove("open");document.body.style.overflow="";openDeposit()};
+
+function doOpen(){
+  if(spinning) return;
+  if(!localStorage.getItem("gg_current")){ showState("noauth"); return; }
+  const total = currentCase.price * currentMult;
+  const bal = getBalance();
+  if(bal < total){
+    cpNobalPrice.textContent = total.toLocaleString("ru");
+    cpNobalNeed.textContent = (total - bal).toFixed(2);
+    showState("nobal");
+    return;
+  }
+  setBalance(bal - total);
+  recordSpend(total);
+  updateAuthUI();
+  refreshUnlocks();
+
+  const items = getCaseItems(currentCase.imgKey);
+  currentWin = [];
+  for(let i=0;i<currentMult;i++) currentWin.push(pickItem(items));
+
+  if(isFast){ showResult(); }
+  else { runSpin(items); }
+}
+
+function pickItem(items){
+  const total = items.reduce((s,i)=>s+i.ch,0);
+  let r = Math.random()*total;
+  for(const it of items){ r -= it.ch; if(r<=0) return it; }
+  return items[items.length-1];
+}
+
+function getIcon(it){
+  const map = {Cover:"🎧",AWM:"🔫",Backpack:"🎒",Helmet:"⛑",Set:"👤",Pan:"🍳",Parachute:"🪂",Mask:"🎭","T-shirt":"👕",Cap:"🧢",Shoes:"👟",Item:"📦"};
+  return map[it.n] || "📦";
+}
+
+function runSpin(items){
+  spinning = true;
+  showState("spin");
+  cpCarousel.innerHTML = "";
+  cpDots.innerHTML = "";
+  const WIN_POS = 30, TOTAL = 40;
+  for(let i=0;i<TOTAL;i++){
+    const it = (i===WIN_POS) ? currentWin[0] : items[Math.floor(Math.random()*items.length)];
+    const el = document.createElement("div");
+    el.className = "cp-carousel-item" + (i===WIN_POS ? " win" : "");
+    el.innerHTML = `<div class="cci-img">${getIcon(it)}</div><div class="cci-name">${it.n}</div><div class="cci-sub">${it.s}</div>`;
+    cpCarousel.appendChild(el);
+  }
+  for(let i=0;i<3;i++){
+    const d = document.createElement("i");
+    if(i===1) d.classList.add("active");
+    cpDots.appendChild(d);
+  }
+  requestAnimationFrame(()=>{
+    const itemW = 150;
+    const offset = WIN_POS * itemW - 95;
+    cpCarousel.style.transition = "none";
+    cpCarousel.style.transform = "translateX(0)";
+    requestAnimationFrame(()=>{
+      cpCarousel.style.transition = "transform 4s cubic-bezier(.15,.7,.2,1)";
+      cpCarousel.style.transform = `translateX(-${offset}px)`;
+    });
+  });
+  setTimeout(()=>{ spinning = false; showResult(); }, 4300);
+}
+
+function showResult(){
+  showState("result");
+  const win = currentWin[0];
+  const items = getCaseItems(currentCase.imgKey);
+  const left = items[Math.floor(Math.random()*items.length)];
+  const right = items[Math.floor(Math.random()*items.length)];
+  const totalVal = currentWin.reduce((s,w)=>s+w.val,0);
+  cpSellPrice.textContent = totalVal.toFixed(2);
+  cpResultWrap.innerHTML = `
+    <div class="cp-result-card"><div class="cci-img">${getIcon(left)}</div><div class="cci-name">${left.n}</div><div class="cci-sub">${left.s}</div></div>
+    <div class="cp-result-card center"><div class="cci-img">${getIcon(win)}</div><div class="cci-name">${win.n}</div><div class="cci-sub">${win.s}</div></div>
+    <div class="cp-result-card"><div class="cci-img">${getIcon(right)}</div><div class="cci-name">${right.n}</div><div class="cci-sub">${right.s}</div></div>`;
+  // лимит +1
+  if(currentCase.limMax > 0){
+    currentCase.limCur++;
+    cpLimCur.textContent = currentCase.limCur.toLocaleString("ru");
+    cpLimit.style.setProperty("--lp",(currentCase.limCur/currentCase.limMax*100)+"%");
+    cpLimFill.style.width = (currentCase.limCur/currentCase.limMax*100)+"%";
+  }
+}
+
+cpAgain.onclick = ()=>{ showState("idle"); updateMultUI(); };
+cpSell.onclick = ()=>{
+  const totalVal = currentWin.reduce((s,w)=>s+w.val,0);
+  setBalance(getBalance() + totalVal);
+  updateAuthUI();
+  showToast(`Продано за ${totalVal.toFixed(2)} G`);
+  showState("idle");
+};
+cpContract.onclick = ()=>{ showToast("Добавлено в контракт"); showState("idle"); };
+
+function renderContents(){
+  const items = getCaseItems(currentCase.imgKey);
+  const glowMap = {"":"#2a2a32",g:"#1a3a2a",y:"#3a3a1a",o:"#3a2a1a",r:"#3a1a1a"};
+  cpContentsGrid.innerHTML = items.map(it=>`
+    <div class="cp-content-card" style="--card-glow:${glowMap[it.r]||'#2a2a32'}">
+      <div class="ccc-chance">ШАНС<b>${it.ch}%</b></div>
+      <div class="ccc-img">${getIcon(it)}</div>
+      <div class="ccc-name">${it.n}</div>
+      <div class="ccc-sub">${it.s}</div>
+    </div>`).join("");
+}
+
 updateAuthUI();
 refreshUnlocks();
+tickTimer();
