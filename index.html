@@ -7,24 +7,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800;900&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/cards.css">
+<link rel="stylesheet" href="css/modals.css">
+<link rel="stylesheet" href="css/pages.css">
 </head>
 <body>
 
 <canvas id="snow"></canvas>
 
 <div class="wrap">
-
-  <!-- TOP BANNER -->
   <div class="topbanner">
-    <div class="game-sel">
-      <div class="ico">🎮</div>
-      <div class="nm">PUBG MOBILE</div>
-    </div>
+    <div class="game-sel"><div class="ico">🎮</div><div class="nm">PUBG MOBILE</div></div>
     <button class="btn-login" id="topLoginBtn">ВОЙТИ</button>
   </div>
 
-  <!-- REWARDS -->
   <div class="rewards">
     <div class="rew"><div class="box">🔫</div><div class="cube">📦</div></div>
     <div class="rew"><div class="box">👤</div><div class="cube">📦</div></div>
@@ -32,40 +29,23 @@
     <div class="online"><div class="num" data-count="1197">0</div><div class="lbl">ОНЛАЙН</div></div>
   </div>
 
-  <!-- TOP NAV -->
   <div class="top">
     <div class="garland"><div class="dots"></div></div>
     <div class="navrow">
-      <div class="ib" id="filterBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
-      </div>
-      <div class="sel" id="catSel">
-        <span>🎄 Категория кейсов</span>
-        <svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 9l6 6 6-6"/></svg>
-      </div>
-      <div class="ib">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-      </div>
+      <div class="ib" id="filterBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M10 18h4"/></svg></div>
+      <div class="sel" id="catSel"><span>🎄 Категория кейсов</span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 9l6 6 6-6"/></svg></div>
+      <div class="ib"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg></div>
     </div>
     <div class="menu" id="catMenu"></div>
     <div class="icicles"></div>
   </div>
 
-  <!-- ROOT -->
   <div id="root"></div>
 
-  <!-- FOOTER -->
   <div class="footer">
-    <div class="copy">© 2026 GGSTAND</div>
-    <div class="sub">№1 Игровая платформа</div>
-    <div class="logo">🤖</div>
+    <div class="copy">© 2026 GGSTAND</div><div class="sub">№1 Игровая платформа</div><div class="logo">🤖</div>
     <div class="socials-title">Мы в соц. сетях</div>
-    <div class="socials">
-      <a href="#">✈️</a>
-      <a href="#">🎵</a>
-      <a href="#">▶️</a>
-      <a href="#">💬</a>
-    </div>
+    <div class="socials"><a href="#">✈️</a><a href="#">🎵</a><a href="#">▶️</a><a href="#">💬</a></div>
     <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="stats">
       <div class="stat"><div class="ico">🔑</div><div><div class="num" data-count="0">0</div><div class="lbl">Открыто кейсов</div></div></div>
@@ -74,10 +54,8 @@
       <div class="stat"><div class="ico">⭐</div><div><div class="num" data-count="0">0</div><div class="lbl">Контрактов</div></div></div>
     </div>
   </div>
-
 </div>
 
-<!-- TABBAR -->
 <div class="tabbar">
   <div class="in">
     <div class="tab on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span>ИГРЫ</span></div>
@@ -86,7 +64,6 @@
   </div>
 </div>
 
-<!-- AUTH MODAL -->
 <div class="modal-overlay" id="authModal">
   <div class="modal">
     <button class="modal-close" id="modalClose">✕</button>
@@ -95,22 +72,16 @@
       <div class="modal-tab" data-tab="register">Создать аккаунт</div>
     </div>
     <form class="modal-form" id="loginForm">
-      <input type="text" placeholder="Логин" required>
-      <input type="password" placeholder="Пароль" required>
-      <button type="submit" class="modal-submit">Войти</button>
-      <div class="modal-error" id="loginError"></div>
+      <input type="text" placeholder="Логин" required><input type="password" placeholder="Пароль" required>
+      <button type="submit" class="modal-submit">Войти</button><div class="modal-error" id="loginError"></div>
     </form>
     <form class="modal-form" id="registerForm" style="display:none">
-      <input type="text" placeholder="Логин" required>
-      <input type="password" placeholder="Пароль" required>
-      <input type="password" placeholder="Повторите пароль" required>
-      <button type="submit" class="modal-submit">Создать</button>
-      <div class="modal-error" id="regError"></div>
+      <input type="text" placeholder="Логин" required><input type="password" placeholder="Пароль" required><input type="password" placeholder="Повторите пароль" required>
+      <button type="submit" class="modal-submit">Создать</button><div class="modal-error" id="regError"></div>
     </form>
   </div>
 </div>
 
-<!-- LOGOUT MODAL -->
 <div class="modal-overlay" id="logoutModal">
   <div class="modal small">
     <div class="logout-title">Выйти из аккаунта?</div>
@@ -122,15 +93,11 @@
   </div>
 </div>
 
-<!-- FILTER -->
 <div class="filter-overlay" id="filterOverlay">
   <div class="filter-panel">
     <div class="f-top"><div class="dots"></div></div>
     <div class="f-body">
-      <div class="f-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="text" placeholder="Название кейса" id="fName">
-      </div>
+      <div class="f-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" placeholder="Название кейса" id="fName"></div>
       <div class="f-price">
         <div class="f-price-cell"><div class="f-coin"></div><input type="number" id="fMin" value="0" min="0"></div>
         <div class="f-price-cell"><div class="f-coin"></div><input type="number" id="fMax" value="29999" min="0"></div>
@@ -143,199 +110,108 @@
         <div class="f-adren-cell" data-lvl="r"><div class="bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>Extreme</div>
       </div>
       <div class="f-actions">
-        <button class="f-btn clear" id="fClear">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
-          Очистить
-        </button>
-        <button class="f-btn close" id="fClose">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
-          Закрыть
-        </button>
+        <button class="f-btn clear" id="fClear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>Очистить</button>
+        <button class="f-btn close" id="fClose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>Закрыть</button>
       </div>
     </div>
     <div class="f-icicles"></div>
   </div>
 </div>
 
-<!-- DEPOSIT PAGE -->
 <div class="page-overlay" id="depositPage">
   <div class="deposit-wrap">
     <div class="deposit-header">
       <button class="deposit-back" id="depositBack">‹</button>
-      <div class="deposit-balance">
-        <div class="db-label">Баланс</div>
-        <div class="db-value" id="depositBalance">0 G</div>
-      </div>
+      <div class="deposit-balance"><div class="db-label">Баланс</div><div class="db-value" id="depositBalance">0 G</div></div>
     </div>
-
     <div id="depositContent">
-      <div class="bonus-banner">
-        <div class="bb-img">💳+🎟</div>
-        <div>
-          <div class="bb-title">БОНУС НА ПОПОЛНЕНИЕ +20%</div>
-          <div class="bb-sub">ПРИ ПОПОЛНЕНИИ ОТ 100</div>
-        </div>
-      </div>
-
-      <div class="promo-row">
-        <div class="promo-input">
-          <div class="promo-ico">🎟</div>
-          <input type="text" placeholder="Промокод">
-        </div>
-        <button class="promo-go">→</button>
-      </div>
-
-      <div class="country-sel">
-        <div class="country-flag">🇷🇺</div>
-        <div class="country-name">РОССИЯ</div>
-        <div class="country-arr">⌄</div>
-      </div>
-
+      <div class="bonus-banner"><div class="bb-img">💳+🎟</div><div><div class="bb-title">БОНУС НА ПОПОЛНЕНИЕ +20%</div><div class="bb-sub">ПРИ ПОПОЛНЕНИИ ОТ 100</div></div></div>
+      <div class="promo-row"><div class="promo-input"><div class="promo-ico">🎟</div><input type="text" placeholder="Промокод"></div><button class="promo-go">→</button></div>
+      <div class="country-sel"><div class="country-flag">🇷🇺</div><div class="country-name">РОССИЯ</div><div class="country-arr">⌄</div></div>
       <div class="method-tabs">
-        <div class="mtab active" data-cat="all">ВСЕ</div>
-        <div class="mtab" data-cat="cards"><div class="mcoin"></div>КАРТЫ</div>
-        <div class="mtab" data-cat="wallets">👛 КОШЕЛЬКИ</div>
-        <div class="mtab" data-cat="phone">📱 ТЕЛЕФОН</div>
+        <div class="mtab active" data-cat="all">ВСЕ</div><div class="mtab" data-cat="cards"><div class="mcoin"></div>КАРТЫ</div>
+        <div class="mtab" data-cat="wallets">👛 КОШЕЛЬКИ</div><div class="mtab" data-cat="phone">📱 ТЕЛЕФОН</div>
       </div>
-
       <div class="methods-grid" id="methodsGrid"></div>
     </div>
-
     <div class="pay-form" id="payForm" style="display:none">
       <div class="pf-selected">
         <button class="pf-back" id="pfBack">‹</button>
-        <div style="flex:1">
-          <div class="pf-sel-label">ВЫБРАННЫЙ МЕТОД ОПЛАТЫ</div>
-          <div class="pf-sel-name" id="pfSelName">СБП</div>
-        </div>
+        <div style="flex:1"><div class="pf-sel-label">ВЫБРАННЫЙ МЕТОД ОПЛАТЫ</div><div class="pf-sel-name" id="pfSelName">СБП</div></div>
         <div class="pf-sel-logo" id="pfSelLogo">СБП</div>
       </div>
-
-      <div class="pf-sum-row">
-        <div class="pf-sum-title">СУММА</div>
-        <div class="pf-sum-min">МИНИМУМ: 100 <div class="g-coin"></div></div>
-      </div>
-
+      <div class="pf-sum-row"><div class="pf-sum-title">СУММА</div><div class="pf-sum-min">МИНИМУМ: 100 <div class="g-coin"></div></div></div>
       <div class="pf-quick">
-        <button class="pf-q" data-v="100">100 <div class="g-coin"></div></button>
-        <button class="pf-q" data-v="500">500 <div class="g-coin"></div></button>
-        <button class="pf-q hot" data-v="1000">1 000 <div class="g-coin"></div></button>
-        <button class="pf-q" data-v="2000">2 000 <div class="g-coin"></div></button>
+        <button class="pf-q" data-v="100">100 <div class="g-coin"></div></button><button class="pf-q" data-v="500">500 <div class="g-coin"></div></button>
+        <button class="pf-q hot" data-v="1000">1 000 <div class="g-coin"></div></button><button class="pf-q" data-v="2000">2 000 <div class="g-coin"></div></button>
         <button class="pf-q" data-v="5000">5 000 <div class="g-coin"></div></button>
       </div>
-
-      <div class="pf-input-row">
-        <input type="number" id="pfAmount" value="100" min="100">
-        <div class="g-coin"></div>
-      </div>
-
-      <div class="pf-bonus" id="pfBonus">
-        <div class="pf-bonus-ico">✓</div>
-        <div>+20 <div class="g-coin"></div> при пополнении от 100</div>
-      </div>
-
+      <div class="pf-input-row"><input type="number" id="pfAmount" value="100" min="100"><div class="g-coin"></div></div>
+      <div class="pf-bonus" id="pfBonus"><div class="pf-bonus-ico">✓</div><div>+20 <div class="g-coin"></div> при пополнении от 100</div></div>
       <div class="pf-total">НА ВАШ БАЛАНС ПОСТУПИТ: <span class="pf-total-val" id="pfTotal">120 G</span></div>
-
       <div class="pf-cookie-banner">
-        <div style="flex:1">
-          <div class="pcb-title" id="pcbGet">+20 🍪 за этот депозит</div>
-          <div class="pcb-sub">Добавь еще <span id="pcbAdd">100 G</span> и получишь <span>+30 🍪</span></div>
-          <div class="pcb-bar"><div class="pcb-fill" id="pcbFill" style="width:50%"></div></div>
-        </div>
+        <div style="flex:1"><div class="pcb-title" id="pcbGet">+20 🍪 за этот депозит</div><div class="pcb-sub">Добавь еще <span id="pcbAdd">100 G</span> и получишь <span>+30 🍪</span></div><div class="pcb-bar"><div class="pcb-fill" id="pcbFill" style="width:50%"></div></div></div>
       </div>
-
-      <label class="pf-agree">
-        <input type="checkbox" id="pfAgree">
-        <span>Я принимаю условия <a href="#">Пользовательского соглашения</a></span>
-      </label>
-
+      <label class="pf-agree"><input type="checkbox" id="pfAgree"><span>Я принимаю условия <a href="#">Пользовательского соглашения</a></span></label>
       <button class="pf-submit" id="pfSubmit">💳 ПОПОЛНИТЬ</button>
     </div>
   </div>
 </div>
 
-<!-- CASE PAGE -->
 <div class="case-page" id="casePage">
   <div class="cp-header">
-    <button class="cp-back" id="cpBack">‹</button>
-    <div class="cp-title" id="cpTitle">Название кейса</div>
-    <button class="cp-fav" id="cpFav">♡</button>
+    <button class="cp-back" id="cpBack">‹</button><div class="cp-title" id="cpTitle">Название кейса</div><button class="cp-fav" id="cpFav">♡</button>
   </div>
-
   <div class="cp-limit" id="cpLimit" style="display:none">
     <div class="cp-limit-label">ЛИМИТ ОТКРЫТИЙ</div>
     <div class="cp-limit-value"><span id="cpLimCur">0</span> / <span id="cpLimMax">5000</span></div>
     <div class="cp-limit-bar"><div class="cp-limit-fill" id="cpLimFill" style="width:0%"></div></div>
   </div>
-
   <div class="cp-open-zone">
     <div class="cp-case-img" id="cpCaseImg"></div>
-
-    <!-- IDLE -->
     <div class="cp-state" id="cpStateIdle">
       <div class="cp-mults">
-        <button class="cp-mult active" data-m="1">X1</button>
-        <button class="cp-mult" data-m="2">X2</button>
-        <button class="cp-mult" data-m="3">X3</button>
-        <button class="cp-mult" data-m="4">X4</button>
-        <button class="cp-mult" data-m="5">X5</button>
+        <button class="cp-mult active" data-m="1">X1</button><button class="cp-mult" data-m="2">X2</button><button class="cp-mult" data-m="3">X3</button>
+        <button class="cp-mult" data-m="4">X4</button><button class="cp-mult" data-m="5">X5</button>
       </div>
       <button class="cp-fast" id="cpFast">⚡ БЫСТРО</button>
       <button class="cp-open-btn" id="cpOpenBtn">ОТКРЫТЬ ЗА <span id="cpOpenPrice">0</span> <span class="g-coin"></span></button>
     </div>
-
-    <!-- SPIN -->
     <div class="cp-state" id="cpStateSpin" style="display:none">
-      <div class="cp-carousel-wrap">
-        <div class="cp-carousel-pointer">▼</div>
-        <div class="cp-carousel" id="cpCarousel"></div>
-      </div>
-      <div class="cp-dots" id="cpDots"></div>
-      <div class="cp-spin-label">ОТКРЫВАЕТСЯ</div>
+      <div class="cp-carousel-wrap"><div class="cp-carousel-pointer">▼</div><div class="cp-carousel" id="cpCarousel"></div></div>
+      <div class="cp-dots" id="cpDots"></div><div class="cp-spin-label">ОТКРЫВАЕТСЯ</div>
     </div>
-
-    <!-- RESULT -->
     <div class="cp-state" id="cpStateResult" style="display:none">
       <div class="cp-result-wrap" id="cpResultWrap"></div>
       <button class="cp-result-btn again" id="cpAgain">↻ ПОПРОБОВАТЬ ЕЩЕ РАЗ</button>
       <button class="cp-result-btn sell" id="cpSell">$ ПРОДАТЬ ВСЕ ЗА <span id="cpSellPrice">0</span> G</button>
       <button class="cp-result-btn contract" id="cpContract">★ ДОБАВИТЬ В КОНТРАКТ</button>
     </div>
-
-    <!-- NO BALANCE -->
     <div class="cp-state" id="cpStateNobal" style="display:none">
-      <div class="cp-nobal-box">
-        <div class="cp-nobal-title"><span id="cpNobalPrice">0</span> G - НЕ ХВАТАЕТ <span id="cpNobalNeed">0</span> G</div>
-        <div class="cp-nobal-sub">Недостаточно средств для открытия кейса</div>
-      </div>
+      <div class="cp-nobal-box"><div class="cp-nobal-title"><span id="cpNobalPrice">0</span> G - НЕ ХВАТАЕТ <span id="cpNobalNeed">0</span> G</div><div class="cp-nobal-sub">Недостаточно средств для открытия кейса</div></div>
     </div>
-
-    <!-- NO AUTH -->
     <div class="cp-state" id="cpStateNoauth" style="display:none">
-      <div class="cp-noauth-box">
-        <div class="cp-noauth-title">ВЫ НЕ АВТОРИЗОВАНЫ!</div>
-        <div class="cp-noauth-sub">Для открытия кейсов необходимо пройти авторизацию</div>
-        <button class="cp-result-btn again" id="cpAuthBtn" style="margin-top:12px">ВОЙТИ</button>
-      </div>
+      <div class="cp-noauth-box"><div class="cp-noauth-title">ВЫ НЕ АВТОРИЗОВАНЫ!</div><div class="cp-noauth-sub">Для открытия кейсов необходимо пройти авторизацию</div><button class="cp-result-btn again" id="cpAuthBtn" style="margin-top:12px">ВОЙТИ</button></div>
     </div>
   </div>
-
   <div class="cp-contents">
     <div class="cp-contents-head">
       <div class="cp-contents-title">СОДЕРЖИМОЕ КЕЙСА</div>
-      <div class="cp-contents-icons">
-        <div class="cp-rar-icon"><i class="g"></i><i class="y"></i><i class="o"></i></div>
-        <div class="cp-info-icon">ⓘ</div>
-      </div>
+      <div class="cp-contents-icons"><div class="cp-rar-icon"><i class="g"></i><i class="y"></i><i class="o"></i></div><div class="cp-info-icon">ⓘ</div></div>
     </div>
     <div class="cp-contents-grid" id="cpContentsGrid"></div>
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
-<script src="js/data.js"></script>
-<script src="js/app.js"></script>
+<script src="js/data/cases.js"></script>
+<script src="js/data/contents.js"></script>
+<script src="js/data/payments.js"></script>
+<script src="js/auth/auth.js"></script>
+<script src="js/core/render.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/case/case.js"></script>
+<script src="js/deposit/deposit.js"></script>
 </body>
 </html>
