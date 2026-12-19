@@ -1,4 +1,3 @@
-/* ===== helpers ===== */
 function firstWord(s){
   return s.toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
@@ -18,12 +17,7 @@ function itemArt(it, cls){
     <div class="ccc-emoji" style="display:none">${it.em||"📦"}</div>
   </div>`;
 }
-
-/* ===== рендер ===== */
-let currentCase = null;
-
 function rarHTML(r){ return (r||["","","",""]).map(x=>`<i class="${x}"></i>`).join(""); }
-
 function artHTML(c){
   const img = c.img
     ? `<img class="real" src="assets/${c.img}1/${c.img}.png" alt="" loading="lazy" onerror="this.style.display='none';this.parentNode.querySelector('.bx').style.display='block'">`
@@ -31,7 +25,6 @@ function artHTML(c){
   const fb = `<div class="bx" style="${c.img?'display:none':''}">📦</div>`;
   return `<div class="gl"></div>${img}${fb}<div class="wm">GGSTAND</div>`;
 }
-
 function caseHTML(c, locked){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : "";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
@@ -48,13 +41,11 @@ function caseHTML(c, locked){
   const prog = c.prog ? `<div class="prog" style="--p:${(c.prog.c/c.prog.m)*100}%"><div class="fl"></div><div class="tb"></div><span class="cur">${c.prog.c.toLocaleString("ru")}</span><span class="max">/ ${c.prog.m.toLocaleString("ru")}</span></div>` : "";
   return `<div class="cs ${locked?"lk":""}" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div>${price}<div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div>${prog}</div>`;
 }
-
 function caseInner(c){
   const badge = c.badge ? `<div class="badge ${c.badge}">${c.badge==="new"?"🔥 НОВОЕ":"⚡ ТОП"}</div>` : " ";
   const rar = (c.r||["","","",""]).filter(Boolean).join(",");
   return `<div class="cs" data-name="${c.n.toLowerCase()}" data-price="${c.p}" data-rar="${rar}"><div class="art" style="--h:${c.h}">${badge}${artHTML(c)}</div><div class="price">${c.p} <span class="c">G</span></div><div class="rar">${rarHTML(c.r)}</div><div class="nm">${c.n}</div></div>`;
 }
-
 const root = document.getElementById("root");
 DATA.forEach((sec,i) => {
   const el = document.createElement("div");
@@ -83,7 +74,6 @@ DATA.forEach((sec,i) => {
   el.querySelector(".cb").onclick = () => el.classList.toggle("col");
   root.appendChild(el);
 });
-
 const weapSec = document.createElement("div");
 weapSec.className = "sec"; weapSec.id = "sec-weap";
 weapSec.innerHTML = `<div class="sh"><div class="t">🔫 Оружейная</div><button class="cb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button></div><div class="carousel-wrap"><div class="carousel-bg"></div><div class="carousel"><button class="car-btn prev">◀</button><div class="carousel-track" id="carTrack">${WEAPONS.map(w => `<div class="carousel-item"><div class="art" style="--h:${w.h}">${artHTML(w)}</div><div class="price">${w.p} <span class="c">G</span></div><div class="nm">${w.n}</div></div>`).join("")}</div><button class="car-btn next">▶</button></div></div>`;
@@ -91,8 +81,6 @@ weapSec.querySelector(".cb").onclick = () => weapSec.classList.toggle("col");
 weapSec.querySelector(".prev").onclick = () => document.getElementById("carTrack").scrollBy({left:-220, behavior:"smooth"});
 weapSec.querySelector(".next").onclick = () => document.getElementById("carTrack").scrollBy({left:220, behavior:"smooth"});
 root.appendChild(weapSec);
-
-/* ===== снег ===== */
 const cvs = document.getElementById("snow");
 const ctx = cvs.getContext("2d");
 let W, H, flakes = [];
@@ -110,8 +98,6 @@ function snow(){
   requestAnimationFrame(snow);
 }
 snow();
-
-/* ===== меню категорий ===== */
 const sel = document.getElementById("catSel");
 const catMenu = document.getElementById("catMenu");
 DATA.forEach((sec,i) => {
@@ -126,8 +112,6 @@ DATA.forEach((sec,i) => {
 });
 sel.onclick = () => { sel.classList.toggle("open"); catMenu.classList.toggle("open"); };
 document.addEventListener("click", e => { if(!sel.contains(e.target)){ sel.classList.remove("open"); catMenu.classList.remove("open"); }});
-
-/* ===== счётчики футера ===== */
 const counters = document.querySelectorAll("[data-count]");
 const anim = (el) => {
   const target = +el.dataset.count, dur = 2000, start = performance.now();
@@ -140,8 +124,6 @@ const anim = (el) => {
 };
 const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ anim(e.target); io.unobserve(e.target); }}));
 counters.forEach(c => io.observe(c));
-
-/* ===== живые счётчики ===== */
 const progRefs = [];
 document.querySelectorAll(".prog").forEach(el => {
   const cur = +el.querySelector(".cur").textContent.replace(/\s/g, "");
@@ -163,8 +145,6 @@ setInterval(() => {
     ref.el.querySelector(".cur").textContent = ref.cur.toLocaleString("ru");
   }
 }, 2500);
-
-/* ===== АВТОРИЗАЦИЯ ===== */
 const authModal = document.getElementById("authModal");
 const logoutModal = document.getElementById("logoutModal");
 const modalClose = document.getElementById("modalClose");
@@ -177,7 +157,6 @@ const bottomLoginBtn = document.getElementById("bottomLoginBtn");
 const logoutSub = document.getElementById("logoutSub");
 const logoutCancel = document.getElementById("logoutCancel");
 const logoutConfirm = document.getElementById("logoutConfirm");
-
 document.querySelectorAll(".modal-tab").forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll(".modal-tab").forEach(t => t.classList.remove("active"));
@@ -188,7 +167,6 @@ document.querySelectorAll(".modal-tab").forEach(tab => {
     loginError.textContent = ""; regError.textContent = "";
   };
 });
-
 function openAuth(){ authModal.classList.add("open"); }
 function closeAuth(){ authModal.classList.remove("open"); loginError.textContent = ""; regError.textContent = ""; }
 function openLogout(){
@@ -197,7 +175,6 @@ function openLogout(){
   logoutModal.classList.add("open");
 }
 function closeLogout(){ logoutModal.classList.remove("open"); }
-
 function handleLoginClick(){
   const current = localStorage.getItem("gg_current");
   if(current) openLogout(); else openAuth();
@@ -213,7 +190,6 @@ logoutConfirm.onclick = () => {
   updateAuthUI();
   closeLogout();
 };
-
 registerForm.onsubmit = (e) => {
   e.preventDefault();
   const inputs = registerForm.querySelectorAll("input");
@@ -231,7 +207,6 @@ registerForm.onsubmit = (e) => {
   closeAuth();
   registerForm.reset();
 };
-
 loginForm.onsubmit = (e) => {
   e.preventDefault();
   const inputs = loginForm.querySelectorAll("input");
@@ -244,11 +219,8 @@ loginForm.onsubmit = (e) => {
   closeAuth();
   loginForm.reset();
 };
-
-/* ===== БАЛАНС ===== */
 function getBalance(){ return +localStorage.getItem("gg_balance") || 0; }
 function setBalance(v){ localStorage.setItem("gg_balance", v); }
-
 function updateAuthUI(){
   const current = localStorage.getItem("gg_current");
   if(current){
@@ -265,13 +237,10 @@ function updateAuthUI(){
     bottomLoginBtn.onclick = openAuth;
   }
 }
-
-/* ===== ТРАТЫ ЗА 24 ЧАСА ===== */
 const DAY = 24*60*60*1000;
 function getResetAt(){ return +localStorage.getItem("gg_reset_at") || 0; }
 function setResetAt(t){ localStorage.setItem("gg_reset_at", t); }
 function getSpendLog(){ return JSON.parse(localStorage.getItem("gg_spend") || "[]"); }
-
 function recordSpend(v){
   if(!getResetAt() || Date.now() > getResetAt()){
     localStorage.setItem("gg_spend", JSON.stringify([]));
@@ -281,12 +250,10 @@ function recordSpend(v){
   log.push({t: Date.now(), v: v});
   localStorage.setItem("gg_spend", JSON.stringify(log));
 }
-
 function getSpend24h(){
   if(!getResetAt() || Date.now() > getResetAt()) return 0;
   return getSpendLog().reduce((s,e) => s + e.v, 0);
 }
-
 function checkReset(){
   const r = getResetAt();
   if(r && Date.now() > r){
@@ -296,14 +263,12 @@ function checkReset(){
     updateProgressPanel();
   }
 }
-
 function nextThreshold(){
   const spend = getSpend24h();
   const locked = [...document.querySelectorAll(".cs[data-unlock]")]
     .map(c => +c.dataset.unlock).filter(v => v > spend).sort((a,b) => a-b);
   return locked[0] || null;
 }
-
 function updateProgressPanel(){
   const spent = getSpend24h();
   const need = nextThreshold();
@@ -322,7 +287,6 @@ function updateProgressPanel(){
     }
   }
 }
-
 function refreshUnlocks(){
   document.querySelectorAll(".cs[data-unlock]").forEach(card => {
     const need = +card.dataset.unlock;
@@ -348,7 +312,6 @@ function refreshUnlocks(){
   });
   updateProgressPanel();
 }
-
 function tickTimer(){
   const el = document.getElementById("resetTimer");
   if(!el) return;
@@ -362,8 +325,6 @@ function tickTimer(){
   el.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
 }
 setInterval(tickTimer, 1000);
-
-/* ===== СТРАНИЦА ОТКРЫТИЯ КЕЙСА ===== */
 const casePage = document.getElementById("casePage");
 const cpBack = document.getElementById("cpBack");
 const cpTitle = document.getElementById("cpTitle");
@@ -392,11 +353,10 @@ const cpNobalPrice = document.getElementById("cpNobalPrice");
 const cpNobalNeed = document.getElementById("cpNobalNeed");
 const cpAuthBtn = document.getElementById("cpAuthBtn");
 const cpContentsGrid = document.getElementById("cpContentsGrid");
-
+let currentCase = null;
 let currentMult = 1;
 let isFast = false;
 let currentWin = null;
-
 document.addEventListener("click", (e) => {
   const card = e.target.closest(".cs[data-name]:not([data-unlock])");
   if(!card) return;
@@ -410,7 +370,6 @@ document.addEventListener("click", (e) => {
   const limCur = progEl ? +progEl.querySelector(".cur").textContent.replace(/\s/g,"") : 0;
   openCasePage({name, img, price, limMax, limCur});
 });
-
 function openCasePage(c){
   currentCase = c; currentMult = 1;
   cpTitle.textContent = c.name; cpOpenPrice.textContent = c.price;
@@ -422,10 +381,8 @@ function openCasePage(c){
   renderContents(); showState("idle"); updateMultUI();
   casePage.classList.add("open"); document.body.style.overflow = "hidden"; casePage.scrollTop = 0;
 }
-
 cpBack.onclick = () => { casePage.classList.remove("open"); document.body.style.overflow = ""; };
 cpFav.onclick = () => cpFav.classList.toggle("active");
-
 function showState(s){
   [cpStateIdle,cpStateSpin,cpStateResult,cpStateNobal,cpStateNoauth].forEach(el => el.style.display = "none");
   if(s === "idle") cpStateIdle.style.display = "flex";
@@ -434,7 +391,6 @@ function showState(s){
   if(s === "nobal") cpStateNobal.style.display = "flex";
   if(s === "noauth") cpStateNoauth.style.display = "flex";
 }
-
 document.querySelectorAll(".cp-mult").forEach(b => {
   b.onclick = () => { currentMult = +b.dataset.m; updateMultUI(); };
 });
@@ -442,11 +398,9 @@ function updateMultUI(){
   document.querySelectorAll(".cp-mult").forEach(b => { b.classList.toggle("active", +b.dataset.m === currentMult); });
   cpOpenPrice.textContent = currentCase.price * currentMult;
 }
-
 cpFast.onclick = () => { isFast = !isFast; cpFast.classList.toggle("on", isFast); };
 cpOpenBtn.onclick = doOpen;
 cpAuthBtn.onclick = () => { casePage.classList.remove("open"); document.body.style.overflow = ""; openAuth(); };
-
 function doOpen(){
   const user = localStorage.getItem("gg_current");
   if(!user){ showState("noauth"); return; }
@@ -460,7 +414,6 @@ function doOpen(){
   currentCase._lastWins = wins;
   if(isFast){ showMultiResult(wins); } else { runMultiSpin(items, wins, 0); }
 }
-
 function runMultiSpin(items, wins, idx){
   if(idx >= wins.length){ setTimeout(() => showMultiResult(wins), 500); return; }
   currentWin = wins[idx]; showState("spin"); cpCarousel.innerHTML = ""; cpDots.innerHTML = "";
@@ -483,14 +436,12 @@ function runMultiSpin(items, wins, idx){
   });
   setTimeout(() => runMultiSpin(items, wins, idx+1), 4500);
 }
-
 function pickItem(items){
   const total = items.reduce((s,i) => s+i.ch, 0);
   let r = Math.random() * total;
   for(const it of items){ r -= it.ch; if(r <= 0) return it; }
   return items[items.length-1];
 }
-
 function showMultiResult(wins){
   showState("result"); currentWin = wins[0];
   const totalVal = wins.reduce((s,w) => s+w.val, 0);
@@ -502,7 +453,6 @@ function showMultiResult(wins){
   });
   html += '</div>'; cpResultWrap.innerHTML = html;
 }
-
 function updateCaseLimit(){
   const cards = document.querySelectorAll(".cs[data-name]");
   cards.forEach(card => {
@@ -523,7 +473,6 @@ function updateCaseLimit(){
     }
   });
 }
-
 cpAgain.onclick = () => showState("idle");
 cpSell.onclick = () => {
   const totalVal = currentCase._lastWins ? currentCase._lastWins.reduce((s,w) => s+w.val, 0) : currentWin.val;
@@ -531,7 +480,6 @@ cpSell.onclick = () => {
   showToast(`Продано за ${totalVal.toFixed(2)} G`); showState("idle");
 };
 cpContract.onclick = () => { showToast("Добавлено в контракт"); showState("idle"); };
-
 function renderContents(){
   const items = CASE_CONTENT[currentCase.img] || CASE_CONTENT["judy-hopps"];
   cpContentsGrid.innerHTML = items.map(it => {
@@ -543,8 +491,6 @@ function renderContents(){
     </div>`;
   }).join("");
 }
-
-/* ===== ПОПОЛНЕНИЕ ===== */
 const depositPage = document.getElementById("depositPage");
 const depositBack = document.getElementById("depositBack");
 const methodsGrid = document.getElementById("methodsGrid");
@@ -562,40 +508,33 @@ const pcbAdd = document.getElementById("pcbAdd");
 const pcbGet = document.getElementById("pcbGet");
 const pcbFill = document.getElementById("pcbFill");
 const depositBalance = document.getElementById("depositBalance");
-
 function openDeposit(){
   depositPage.classList.add("open"); payForm.style.display = "none"; depositContent.style.display = "block";
   depositBalance.textContent = getBalance().toFixed(2) + " G"; renderMethods("all");
 }
 depositBack.onclick = () => depositPage.classList.remove("open");
-
 document.querySelectorAll(".mtab").forEach(tab => {
   tab.onclick = () => {
     document.querySelectorAll(".mtab").forEach(t => t.classList.remove("active"));
     tab.classList.add("active"); renderMethods(tab.dataset.cat);
   };
 });
-
 function renderMethods(cat){
   const filtered = cat === "all" ? PAY_METHODS : PAY_METHODS.filter(m => m.cat === cat);
   methodsGrid.innerHTML = filtered.map(m => `<div class="method-card" data-id="${m.id}">${m.badge ? `<div class="mc-badge">${m.badge}</div>` : ""}<div class="mc-icon" style="color:${m.color}">${m.icon}</div>${m.sub ? `<div class="mc-sub">${m.sub}</div>` : ""}</div>`).join("");
   methodsGrid.querySelectorAll(".method-card").forEach(card => { card.onclick = () => openPayForm(card.dataset.id); });
 }
-
 function openPayForm(id){
   const m = PAY_METHODS.find(x => x.id === id); if(!m) return;
   pfSelName.textContent = m.name.toUpperCase(); pfSelLogo.textContent = m.icon; pfSelLogo.style.color = m.color;
   depositContent.style.display = "none"; payForm.style.display = "block";
   pfAmount.value = 100; updatePayTotal();
 }
-
 pfBack.onclick = () => { payForm.style.display = "none"; depositContent.style.display = "block"; };
-
 document.querySelectorAll(".pf-q").forEach(q => {
   q.onclick = () => { pfAmount.value = q.dataset.v; updatePayTotal(); };
 });
 pfAmount.addEventListener("input", updatePayTotal);
-
 function updatePayTotal(){
   const v = +pfAmount.value || 0; const bonus = v >= 100 ? 20 : 0; const total = v + bonus;
   pfTotal.textContent = total + " G"; pfBonus.style.display = v >= 100 ? "flex" : "none";
@@ -603,7 +542,6 @@ function updatePayTotal(){
   pcbGet.textContent = "+ " + (v >= 200 ? 30 : 20) + " 🍪 за этот депозит";
   const pct = Math.min(100, (v/200)*100); pcbFill.style.width = pct + "%";
 }
-
 pfSubmit.onclick = () => {
   if(!pfAgree.checked){ showToast("Прими условия соглашения"); return; }
   const v = +pfAmount.value || 0; if(v < 100){ showToast("Минимум 100 G"); return; }
@@ -612,14 +550,11 @@ pfSubmit.onclick = () => {
   showToast(`Ваш баланс пополнен на ${total} G`);
   payForm.style.display = "none"; depositContent.style.display = "block"; pfAgree.checked = false;
 };
-
 function showToast(msg){
   const t = document.getElementById("toast");
   t.textContent = msg; t.classList.add("show");
   setTimeout(() => t.classList.remove("show"), 2500);
 }
-
-/* ===== ФИЛЬТР ===== */
 const filterBtn = document.getElementById("filterBtn");
 const filterOverlay = document.getElementById("filterOverlay");
 const fClose = document.getElementById("fClose");
@@ -628,7 +563,6 @@ const fName = document.getElementById("fName");
 const fMin = document.getElementById("fMin");
 const fMax = document.getElementById("fMax");
 const adrenCells = document.querySelectorAll(".f-adren-cell");
-
 filterBtn.onclick = () => filterOverlay.classList.add("open");
 fClose.onclick = () => filterOverlay.classList.remove("open");
 filterOverlay.onclick = (e) => { if(e.target === filterOverlay) filterOverlay.classList.remove("open"); };
@@ -636,7 +570,6 @@ adrenCells.forEach(cell => { cell.onclick = () => cell.classList.toggle("sel"); 
 fClear.onclick = () => { fName.value=""; fMin.value=0; fMax.value=29999; adrenCells.forEach(c => c.classList.remove("sel")); applyFilter(); };
 [fName,fMin,fMax].forEach(el => el.addEventListener("input", applyFilter));
 adrenCells.forEach(el => el.addEventListener("click", applyFilter));
-
 function applyFilter(){
   const q = fName.value.trim().toLowerCase();
   const lo = +fMin.value || 0; const hi = +fMax.value || Infinity;
@@ -650,7 +583,6 @@ function applyFilter(){
     card.style.display = (okName && okPrice && okLvl) ? "" : "none";
   });
 }
-
 updateAuthUI();
 refreshUnlocks();
 tickTimer();
